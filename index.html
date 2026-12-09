@@ -86,8 +86,9 @@
   main.games > button.card:nth-child(1) { grid-column: 1 / 3; }
   main.games > button.card:nth-child(2) { grid-column: 3 / 5; }
   main.games > button.card:nth-child(3) { grid-column: 5 / 7; }
-  main.games > button.card:nth-child(4) { grid-column: 2 / 4; }
-  main.games > button.card:nth-child(5) { grid-column: 4 / 6; }
+  main.games > button.card:nth-child(4) { grid-column: 1 / 3; }
+  main.games > button.card:nth-child(5) { grid-column: 3 / 5; }
+  main.games > button.card:nth-child(6) { grid-column: 5 / 7; }
   button.card {
     min-height: 0;
     background: #ffffff;
@@ -117,6 +118,7 @@
   button.pose { background: linear-gradient(165deg, #f5edff 0%, #e2d3ff 100%); }
   button.run  { background: linear-gradient(165deg, #e8f0ff 0%, #cdd9ff 100%); }
   button.duel { background: linear-gradient(165deg, #e9fff6 0%, #c4f5e2 100%); }
+  button.throw { background: linear-gradient(165deg, #fff2f6 0%, #ffd9e4 100%); }
   .icon { font-size: clamp(34px, 3.4vw, 58px); line-height: 1; }
   .name {
     font-size: clamp(19px, 1.9vw, 30px);
@@ -149,6 +151,7 @@
   button.pose .go { background: #8b5cf6; box-shadow: 0 4px 0 #6d3fd0; }
   button.run  .go { background: #5b6cf0; box-shadow: 0 4px 0 #3f4ec4; }
   button.duel .go { background: #22b98a; box-shadow: 0 4px 0 #158f68; }
+  button.throw .go { background: #e8547f; box-shadow: 0 4px 0 #c13a63; }
   footer {
     margin-top: 1.6vh;
     font-size: clamp(12px, 1.15vw, 16px);
@@ -279,7 +282,7 @@
   <header>
     <span class="dojang">용인대더킥 태권도장</span>
     <h1>오늘은 뭐 하고 놀까?</h1>
-    <p class="sub">하고 싶은 놀이를 골라 주세요 · 다섯 가지 놀이</p>
+    <p class="sub">하고 싶은 놀이를 골라 주세요 · 여섯 가지 놀이</p>
     <div class="qrnote">📱 폰 카메라 QR은 처음 한 번만 찍으면 게임을 바꿔도 그대로 이어집니다</div>
   </header>
 
@@ -323,6 +326,14 @@
       <div class="who">1 대 1 · 5판 3선승</div>
       <div class="go">놀러 가기</div>
     </button>
+
+    <button class="card throw" type="button" data-game="throw">
+      <div class="icon" aria-hidden="true">🥎</div>
+      <div class="name">몬스터 공 던지기</div>
+      <div class="desc">몬스터 앞으로 걸어가서<br>팔을 내질러 공을 던져요</div>
+      <div class="who">한 명씩 · 시간 3단</div>
+      <div class="go">놀러 가기</div>
+    </button>
   </main>
 
   <footer>게임을 골라도 폰 카메라 연결은 그대로 유지돼요 · 끝나면 ← 메뉴로 돌아오기</footer>
@@ -362,7 +373,7 @@
      WebRTC 연결이 끊기지 않는다(재연결 0회).
      ====================================================================== */
 
-  var GAMES = { bomb: '폭탄 피하기', kick: '발차기 표적', pose: '포즈 따라하기', run: '우주 달리기', duel: '신호 대결' };
+  var GAMES = { bomb: '폭탄 피하기', kick: '발차기 표적', pose: '포즈 따라하기', run: '우주 달리기', duel: '신호 대결', throw: '몬스터 공 던지기' };
   var cam = DojangCam.create({ page: 'menu' });
   window.__DOJANG_SHARED_CAM__ = cam;      /* iframe 게임들이 이 인스턴스를 나눠 쓴다 */
 
@@ -400,6 +411,7 @@
       var who = cards[i].querySelector('.who');
       if (!who) continue;
       if (id === 'duel') { who.textContent = '1 대 1 · 5판 3선승'; continue; }
+      if (id === 'throw') { who.textContent = '한 명씩 · 시간 3단'; continue; }
       who.textContent = s ? SOLO_WHO : (MULTI_WHO[id] || who.textContent);
     }
   }

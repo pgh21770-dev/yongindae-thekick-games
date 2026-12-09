@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발차기 표적 · 용인대더킥 태권도장</title>
+<link rel="preconnect" href="https://0.peerjs.com" crossorigin>
+<link rel="dns-prefetch" href="//0.peerjs.com">
+<link rel="preload" href="lib/peerjs.min.js" as="script">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#7ec8ff; --mint:#6ee7c8; --lemon:#ffd93d; --coral:#ff8a7a;
+    --ink:#2b3a67; --ink-soft:#5a6b93; --paper:#ffffff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Jua","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 18%, #ffe9a8 0 12%, transparent 12.5%),
+      radial-gradient(circle at 88% 14%, #c7f0ff 0 10%, transparent 10.5%),
+      radial-gradient(circle at 78% 86%, #ffe0f0 0 14%, transparent 14.5%),
+      linear-gradient(160deg,#ffffff 0%,#f3fbff 45%,#eafaf4 100%);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; user-select:none; touch-action:none;
+  }
+  #stage{
+    position:relative;
+    width:min(100vw, calc(100vh * 16 / 9));
+    height:min(100vh, calc(100vw * 9 / 16));
+    border-radius:clamp(0px, 2.4vh, 34px);
+    overflow:hidden;
+    background:#ffffff;
+    box-shadow:0 18px 60px rgba(43,58,103,.18);
+  }
+  #game{display:block;width:100%;height:100%;touch-action:none;}
+
+  /* ── 공통 버튼 ───────────────────────────── */
+  button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none;}
+  .primary{
+    background:linear-gradient(180deg,#8fd6ff,#4aa8e8);
+    color:#fff; font-size:clamp(21px,3.9vh,44px);
+    padding:.42em 1.5em; border-radius:999px;
+    box-shadow:0 7px 0 #2f86c2, 0 14px 26px rgba(47,134,194,.28);
+    transition:transform .12s ease, box-shadow .12s ease;
+    animation:floatPulse 1.8s ease-in-out infinite;
+  }
+  .primary:hover{transform:translateY(-2px);}
+  .primary:active{transform:translateY(4px); box-shadow:0 3px 0 #2f86c2;}
+  .ghost{
+    background:#fff; color:var(--ink-soft);
+    font-size:clamp(14px,2.3vh,25px);
+    padding:.55em 1.2em; border-radius:999px;
+    box-shadow:0 4px 0 rgba(43,58,103,.12), 0 8px 18px rgba(43,58,103,.10);
+  }
+  .ghost:hover{color:var(--ink); transform:translateY(-1px);}
+  .ghost:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(43,58,103,.12);}
+  @keyframes floatPulse{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-3px) scale(1.02);}}
+
+  /* ── 화면 위 오버레이 ─────────────────────── */
+  .overlay{
+    position:absolute; inset:0; z-index:20;
+    display:flex; align-items:center; justify-content:center;
+    padding:clamp(10px,2.4vh,30px);
+    background:rgba(255,255,255,.28);
+    backdrop-filter:blur(3px);
+    -webkit-backdrop-filter:blur(3px);
+  }
+  .overlay.hidden{display:none;}
+
+  .menuCard{
+    width:min(100%, 940px);
+    max-height:100%;
+    overflow:auto;
+    background:rgba(255,255,255,.94);
+    border-radius:clamp(18px,3.4vh,42px);
+    padding:clamp(14px,2.8vh,34px) clamp(16px,3.2vw,44px);
+    box-shadow:0 14px 0 rgba(43,58,103,.08), 0 26px 60px rgba(43,58,103,.16);
+    text-align:center;
+    scrollbar-width:thin;
+  }
+  .titleRow{display:flex;align-items:center;justify-content:center;gap:.5em;}
+  .kickEmoji{font-size:clamp(34px,6.4vh,72px); line-height:1; animation:kickWobble 2.6s ease-in-out infinite; display:inline-block;}
+  @keyframes kickWobble{0%,100%{transform:rotate(-8deg);} 50%{transform:rotate(14deg) translateY(-4px);}}
+  h1{margin:0;font-size:clamp(32px,7.2vh,80px);letter-spacing:-.01em;line-height:1.1;}
+  .subtitle{margin:.25em 0 0;font-size:clamp(14px,2.4vh,26px);color:var(--ink-soft);}
+
+  .howto{
+    list-style:none; margin:clamp(10px,2vh,20px) auto clamp(8px,1.6vh,16px);
+    padding:0; display:flex; flex-wrap:wrap; gap:.5em 1.1em; justify-content:center;
+  }
+  .howto li{
+    display:flex; align-items:center; gap:.45em;
+    font-size:clamp(14px,2.45vh,27px); color:#41527d;
+  }
+  .howto b{
+    display:inline-grid; place-items:center;
+    width:1.6em;height:1.6em;border-radius:50%;
+    background:var(--lemon); color:#7a5b00; font-weight:400; font-size:.95em;
+    box-shadow:0 3px 0 #e0b91f;
+  }
+
+  .optRow{display:flex;flex-wrap:wrap;gap:.6em 1.4em;justify-content:center;margin:.5em 0;}
+  .opt{display:flex;align-items:center;gap:.55em;}
+  .opt.grow{flex:1 1 240px;justify-content:center;}
+  .optLabel{font-size:clamp(13px,2.15vh,23px);color:var(--ink-soft);white-space:nowrap;}
+  .seg{
+    display:inline-flex;background:#eef5ff;border-radius:999px;padding:4px;gap:2px;
+  }
+  .seg button{
+    font-size:clamp(14px,2.2vh,24px); color:var(--ink-soft);
+    padding:.35em 1em; border-radius:999px; transition:all .14s ease;
+  }
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(43,58,103,.12);}
+  .seg button.off{opacity:.42;}
+
+  select{
+    font-family:inherit; font-size:clamp(14px,2.2vh,23px); color:var(--ink);
+    padding:.42em .9em; border-radius:999px; border:3px solid #e2eefc;
+    background:#fff; max-width:min(52vw,420px); outline:none;
+  }
+  select:focus{border-color:#a9d8ff;}
+
+  .btnRow{display:flex;flex-wrap:wrap;gap:.7em;justify-content:center;align-items:center;margin-top:clamp(10px,2vh,20px);}
+  .status{
+    margin:.75em auto 0; min-height:2.9em; max-width:820px;
+    font-size:clamp(11px,1.85vh,19px); color:#7b89ad; line-height:1.45;
+  }
+  .status.warn{color:#d9743c;}
+
+  /* ── 결과 카드 ───────────────────────────── */
+  .resultCard{
+    background:rgba(255,255,255,.96);
+    border-radius:clamp(18px,3.4vh,42px);
+    padding:clamp(16px,3vh,38px) clamp(20px,4vw,60px);
+    box-shadow:0 14px 0 rgba(43,58,103,.08), 0 26px 60px rgba(43,58,103,.16);
+    text-align:center; animation:cardIn .45s cubic-bezier(.2,1.5,.4,1);
+    max-width:min(92vw,760px);
+  }
+  @keyframes cardIn{from{transform:scale(.82) translateY(18px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+  .rTitle{font-size:clamp(22px,4.2vh,46px);color:#e8622d;}
+  .rScoreWrap{display:flex;align-items:flex-end;justify-content:center;gap:.15em;margin:.1em 0 .1em;}
+  .rScore{font-size:clamp(48px,12.5vh,138px);line-height:1;color:var(--ink);}
+  .rUnit{font-size:clamp(16px,3vh,32px);color:var(--ink-soft);padding-bottom:.35em;}
+  .rRow{
+    display:flex;justify-content:center;gap:1.6em;flex-wrap:wrap;
+    font-size:clamp(14px,2.4vh,26px);color:var(--ink-soft);margin:.25em 0 .7em;
+  }
+  .rRow b{color:var(--ink);font-weight:400;}
+  .rPlayers{display:flex;flex-direction:column;gap:.35em;margin:.2em auto .7em;max-width:440px;}
+  .rPlayer{display:flex;align-items:center;gap:.6em;font-size:clamp(13px,2.2vh,23px);background:#f6faff;border-radius:999px;padding:.38em .95em;}
+  .rDot{width:.85em;height:.85em;border-radius:50%;flex:none;}
+  .rPlayer .nm{font-weight:400;}
+  .rPlayer .sc{margin-left:auto;color:var(--ink-soft);}
+  .rBtns{display:flex;gap:.7em;justify-content:center;flex-wrap:wrap;}
+  .rBtns button{
+    font-size:clamp(16px,2.9vh,31px); padding:.5em 1.5em; border-radius:999px; color:#fff;
+  }
+  #againBtn{background:linear-gradient(180deg,#8fd6ff,#4aa8e8);box-shadow:0 6px 0 #2f86c2;}
+  #homeBtn{background:#ffd93d;color:#7a5b00;box-shadow:0 6px 0 #e0b91f;}
+  .rBtns button:active{transform:translateY(3px);box-shadow:none;}
+
+  /* ── 구석 버튼 ───────────────────────────── */
+  .menuBtn{
+    position:absolute; top:clamp(8px,1.4vh,16px); right:clamp(8px,1.4vh,16px);
+    z-index:40; display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; padding:.4em 1em; border-radius:999px; text-decoration:none;
+    font-size:clamp(12px,1.9vh,18px); color:var(--ink);
+    background:rgba(255,255,255,.86);
+    box-shadow:0 4px 12px rgba(43,58,103,.16), inset 0 0 0 2px rgba(255,255,255,.9);
+    opacity:.82; transition:opacity .15s, transform .15s, background .15s;
+  }
+  .menuBtn:hover{opacity:1; background:#fff; transform:translateY(-1px);}
+  .menuBtn:active{transform:translateY(1px);}
+
+  .muteBtn{
+    position:absolute; bottom:clamp(8px,1.4vh,16px); right:clamp(8px,1.4vh,16px);
+    z-index:40; width:48px;height:48px;border-radius:50%;
+    background:rgba(255,255,255,.86); font-size:22px; line-height:1;
+    box-shadow:0 4px 12px rgba(43,58,103,.16);
+    display:grid;place-items:center; opacity:.8; transition:opacity .15s,transform .15s;
+  }
+  .muteBtn:hover{opacity:1;transform:scale(1.05);}
+
+  /* ── 민감도 패널 ─────────────────────────── */
+  .sens{
+    position:absolute; left:clamp(8px,1.4vh,16px); top:clamp(56px,8vh,78px);
+    z-index:45; width:min(360px, 80vw);
+    background:rgba(255,255,255,.96); border-radius:22px;
+    padding:14px 18px 16px; text-align:left;
+    box-shadow:0 10px 28px rgba(43,58,103,.22);
+    font-size:13px; color:var(--ink-soft);
+  }
+  .sens.hidden{display:none;}
+  .sens h3{margin:0 0 8px;font-size:16px;color:var(--ink);font-weight:400;display:flex;justify-content:space-between;align-items:center;}
+  .sens h3 span{font-size:11px;color:#93a0c0;font-weight:400;}
+  .sens .row{margin:9px 0 0;}
+  .sens .row label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:2px;}
+  .sens input[type=range]{width:100%;height:24px;background:transparent;-webkit-appearance:none;appearance:none;}
+  .sens input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#9ddcff,#e6f4ff);}
+  .sens input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-6px;border-radius:50%;background:#fff;border:4px solid #4aa8e8;box-shadow:0 2px 6px rgba(43,58,103,.28);}
+  .sens input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:#cfe9ff;}
+  .sens input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #4aa8e8;}
+  .sens .note{margin-top:10px;font-size:11.5px;line-height:1.5;color:#93a0c0;}
+  .sens .seg{display:flex;margin-top:4px;}
+  .sens .seg button{flex:1;font-size:13px;padding:.42em .2em;}
+  .diffNote{margin:-.15em 0 .45em;text-align:center;font-size:clamp(10px,1.55vh,16px);color:#8b98b8;line-height:1.35;}
+  .sens .modeLine{background:#eef7ff;border-radius:10px;padding:6px 9px;font-size:12px;color:#3d6b96;}
+
+  /* ── 폰 카메라(QR) ───────────────────────── */
+  .phoneBtn{
+    background:linear-gradient(180deg,#eaf7ff,#d7edff); color:#2f6ea8;
+    font-size:clamp(14px,2.3vh,25px); padding:.55em 1.2em; border-radius:999px;
+    border:2px solid #b9dcfa;
+    box-shadow:0 4px 0 #a9d4f6, 0 8px 18px rgba(43,58,103,.10);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .phoneBtn:hover{transform:translateY(-1px);}
+  .phoneBtn:active{transform:translateY(2px); box-shadow:0 1px 0 #a9d4f6;}
+  .phoneOverlay{
+    position:absolute; inset:0; z-index:60;
+    display:flex; align-items:center; justify-content:center;
+    padding:clamp(10px,2.4vh,30px);
+    background:rgba(20,30,60,.34);
+    backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  }
+  .phoneOverlay.hidden{display:none;}
+  .phoneCard{
+    width:min(100%,640px); max-height:100%; overflow:auto;
+    background:rgba(255,255,255,.97);
+    border-radius:clamp(18px,3.4vh,38px);
+    padding:clamp(14px,2.6vh,32px) clamp(16px,3vw,40px);
+    text-align:center;
+    box-shadow:0 14px 0 rgba(43,58,103,.08), 0 26px 60px rgba(43,58,103,.18);
+  }
+  .phoneCard h2{margin:0;font-size:clamp(21px,3.8vh,44px);font-weight:400;color:#3d8fd6;}
+  .phoneCard .psub{margin:.25em 0 .5em;font-size:clamp(13px,2.1vh,22px);color:var(--ink-soft);}
+  #phoneQr{display:flex;justify-content:center;}
+  #phoneQr .qrp{background:#fff;padding:clamp(8px,1.4vh,14px);border-radius:18px;border:3px solid #e2ebf7;line-height:0;box-shadow:0 4px 0 rgba(43,58,103,.06);}
+  #phoneQr img{display:block!important;width:clamp(150px,26vh,260px)!important;height:clamp(150px,26vh,260px)!important;image-rendering:pixelated;}
+  #phoneQr canvas{display:none!important;}
+  .phoneCode{margin:.5em 0 0;font-size:clamp(16px,2.8vh,32px);color:var(--ink-soft);}
+  .phoneCode b{color:#f0a03a;font-weight:400;letter-spacing:.12em;}
+  .phoneAddr{margin:.1em 0 0;font-size:clamp(11px,1.7vh,17px);color:#98a5c2;word-break:break-all;}
+  .phoneMsg{margin:.5em 0 0;font-size:clamp(12px,1.9vh,19px);line-height:1.45;color:#c2533f;min-height:1.3em;}
+  .phoneMsg.info{color:#3d7bb5;}
+  .phoneMsg.hidden{display:none;}
+  .phoneBtns{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;margin-top:.9em;}
+  .phoneBtns .go{
+    background:#ffd93d;color:#7a5b00;font-size:clamp(15px,2.4vh,26px);
+    padding:.45em 1.3em;border-radius:999px;box-shadow:0 5px 0 #e0b91f;
+  }
+  .phoneBtns .go:active{transform:translateY(3px);box-shadow:none;}
+  .toast{
+    position:absolute;left:50%;top:clamp(8px,2vh,20px);transform:translateX(-50%);z-index:70;
+    background:rgba(18,28,52,.92);color:#fff;font-size:clamp(13px,2.1vh,22px);
+    padding:.5em 1.1em;border-radius:999px;white-space:nowrap;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .25s ease;pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+</style>
+<style>
+  /* ── 이 놀이에만 있는 것 ─────────────────────────── */
+  .monEmoji {
+    font-size: clamp(34px, 6.4vh, 72px); line-height: 1;
+    display: inline-block;
+    animation: monFloat 2.2s ease-in-out infinite;
+  }
+  @keyframes monFloat {
+    0%, 100% { transform: translateY(0) rotate(-10deg); }
+    50% { transform: translateY(-7px) rotate(10deg); }
+  }
+  .bestLine {
+    margin: .1em 0 .5em; font-size: clamp(13px, 2.05vh, 22px);
+    color: #4a5b80; font-weight: 400;
+  }
+  .hintSmall {
+    margin: .5em 0 0; font-size: clamp(10px, 1.6vh, 17px); color: #8b98b8; line-height: 1.4;
+  }
+  .rBestRow {
+    font-size: clamp(13px, 2.2vh, 23px); color: var(--ink-soft); margin: 0 0 .8em;
+    background: #f4f8ff; border-radius: 999px; padding: .42em 1.1em; display: inline-block;
+  }
+  .rBestRow b { color: #e8622d; font-weight: 400; }
+  #nextBtn { background: linear-gradient(180deg, #8fd6ff, #4aa8e8); box-shadow: 0 6px 0 #2f86c2; color: #fff; }
+  #nextBtn:active { transform: translateY(3px); box-shadow: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+  <video id="cam" playsinline muted autoplay style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.001;pointer-events:none;z-index:-1"></video>
+
+  <a class="menuBtn" href="index.html" title="놀이 메뉴로 돌아가기">← 메뉴</a>
+  <button id="muteBtn" class="muteBtn" title="소리 켜기/끄기 (M)">🔊</button>
+
+  <!-- 시작 화면 -->
+  <div id="menu" class="overlay">
+    <div class="menuCard">
+      <div class="titleRow">
+        <span class="monEmoji" aria-hidden="true">🥎</span>
+        <div>
+          <h1>몬스터 공 던지기</h1>
+          <p class="subtitle">몬스터 앞으로 걸어가서 공을 던져요!</p>
+        </div>
+      </div>
+
+      <ol class="howto">
+        <li><b>1</b> 카메라 앞에 서요</li>
+        <li><b>2</b> 몬스터 쪽으로 걸어가요</li>
+        <li><b>3</b> 팔을 앞으로 쭉 내질러요</li>
+      </ol>
+
+      <p class="bestLine" id="bestLine">최고 기록을 불러오는 중…</p>
+
+      <div class="optRow">
+        <div class="opt grow">
+          <span class="optLabel">카메라 화각</span>
+          <div class="seg" id="zoomSeg">
+            <button data-z="1" class="on">1배</button>
+            <button data-z="05">0.5배</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="camLine" style="display:none;text-align:center;margin:-.15em 0 .2em">
+        <span id="camName" style="font-size:clamp(11px,1.7vh,17px);color:#8794b5"></span>
+        <button id="camSwitchBtn" style="display:none;font-family:inherit;font-size:clamp(11px,1.7vh,17px);padding:.28em .85em;border-radius:999px;border:1px solid #cfdbef;background:#fff;color:#4a5b80;cursor:pointer">카메라 바꾸기</button>
+      </div>
+
+      <div class="btnRow">
+        <button id="startBtn" class="primary">시작하기</button>
+        <button id="demoBtn" class="ghost">카메라 없이 해보기</button>
+        <button id="phoneBtn" class="phoneBtn">📱 폰 카메라 QR 연결</button>
+      </div>
+
+      <p id="status" class="status">카메라를 준비하고 있어요…</p>
+      <p class="hintSmall">한 판에 한 명씩 해요 · 게임 시간은 오른쪽 아래에서 30초 / 1분 / 1분30초</p>
+    </div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div id="result" class="overlay hidden">
+    <div class="resultCard">
+      <div class="rTitle" id="rTitle">수고했어요! 👏</div>
+      <div class="rScoreWrap"><span class="rScore" id="rScore">0</span><span class="rUnit">점</span></div>
+      <div class="rRow">
+        <span>잡은 몬스터 <b id="rCaught">0</b>마리</span>
+        <span>보스 <b id="rBoss">—</b></span>
+      </div>
+      <div class="rBestRow">최고 기록 <b id="rBest">0점</b></div>
+      <div class="rBtns">
+        <button id="nextBtn">다음 사람 ▶</button>
+        <button id="homeBtn">메뉴로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 감지 설정 (S 키) -->
+  <div id="sens" class="sens hidden">
+    <h3>감지 설정 <span>S 키로 닫기</span></h3>
+    <div class="modeLine" id="sensMode">지금 방식: —</div>
+    <div class="row">
+      <label for="sThrow"><span>던지기 기준 (왼쪽일수록 잘 잡힘)</span><b id="vThrow">1.00</b></label>
+      <input id="sThrow" type="range" min="0.5" max="2" step="0.05" value="1">
+    </div>
+    <div class="row">
+      <label for="sHit"><span>명중 범위</span><b id="vHit">1.00</b></label>
+      <input id="sHit" type="range" min="0.7" max="1.6" step="0.05" value="1">
+    </div>
+    <div class="row">
+      <label for="sReload"><span>재장전 (작을수록 빨리 던짐)</span><b id="vReload">1.00</b></label>
+      <input id="sReload" type="range" min="0.6" max="1.8" step="0.05" value="1">
+    </div>
+    <div class="row">
+      <label for="sRecog"><span>인식 세기 (오른쪽일수록 잘 잡힘)</span><b id="vRecog">1.15</b></label>
+      <input id="sRecog" type="range" min="0.7" max="1.8" step="0.05" value="1.15">
+    </div>
+    <div class="note">아이가 안 잡히면 <b>인식 세기</b>를 오른쪽으로 올리세요. 던지기가 잘 안 되면 <b>던지기 기준</b>을 왼쪽으로, 너무 자주 던져지면 오른쪽으로 옮기세요.</div>
+  </div>
+
+  <!-- 폰 카메라 QR 연결 -->
+  <div id="phoneModal" class="phoneOverlay hidden">
+    <div class="phoneCard">
+      <h2>📱 폰 카메라 연결</h2>
+      <p class="psub">폰 기본 카메라로 아래 QR만 찍으면 돼요</p>
+      <div id="phoneQr"><div class="qrp" id="phoneQrBox"></div></div>
+      <p class="phoneCode">방 번호 <b id="phoneRoom">----</b></p>
+      <p class="phoneAddr" id="phoneAddr">cam.html</p>
+      <div class="phoneMsg info hidden" id="phoneMsg"></div>
+      <div class="phoneBtns">
+        <button id="phoneNew" class="phoneBtn" style="font-size:clamp(13px,2vh,21px)">새 번호</button>
+        <button id="phoneUnlink" class="phoneBtn" style="font-size:clamp(13px,2vh,21px);display:none">폰 연결 끊기</button>
+        <button id="phoneClose" class="go">닫기</button>
+      </div>
+      <p class="psub" style="margin-top:.7em;font-size:clamp(11px,1.7vh,17px);color:#98a5c2">폰을 충전기에 꽂아 화면이 꺼지지 않게 해 두세요. 컴퓨터와 같은 와이파이에 있으면 가장 잘 연결돼요.</p>
+    </div>
+  </div>
+</div>
+
+<script src="lib/pose-people.js"></script>
+<script src="lib/camera.js"></script>
+<script src="lib/lock-ui.js"></script>
+<script src="lib/round-time.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* ══════════════════════════════════════════════════════════
+   0. 기본 도우미
+   ══════════════════════════════════════════════════════════ */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[(Math.random() * arr.length) | 0];
+const now = () => performance.now();
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOutBack = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const FONT = 'Jua, "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif';
+
+function hexA(hex, a) {
+  const h = String(hex || '#ffffff').replace('#', '');
+  const r = parseInt(h.substring(0, 2), 16) || 255;
+  const g = parseInt(h.substring(2, 4), 16) || 255;
+  const b = parseInt(h.substring(4, 6), 16) || 255;
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+}
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const video = document.getElementById('cam');
+const elMenu = document.getElementById('menu');
+const elResult = document.getElementById('result');
+const elStatus = document.getElementById('status');
+const view = { W: 640, H: 360, dpr: 1, k: 0.333 };
+
+/* 화면 크기 (16:9 유지) */
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  view.W = Math.max(320, r.width);
+  view.H = Math.max(180, r.height);
+  view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  view.k = view.H / 1080;
+  canvas.width = Math.round(view.W * view.dpr);
+  canvas.height = Math.round(view.H * view.dpr);
+}
+window.addEventListener('resize', resize);
+
+/* ══════════════════════════════════════════════════════════
+   1. 게임 설정값
+   ══════════════════════════════════════════════════════════ */
+let ROUND_SEC = (window.DojangRound ? DojangRound.get() : 60);   /* 라운드 길이(초) — 화면에서 30/60/90으로 바꾼다 */
+const RELOAD_NORMAL = 0.5;      /* 한 번 던진 뒤 다시 던질 때까지 (초) */
+const RELOAD_BOSS = 0.2;        /* 보스전에서는 빠르게 탁탁 */
+const FLOOR_Y = 0.86;           /* 바닥(발판) 높이 — 화면 높이 비율 */
+const MON_BAND = { y0: 0.30, y1: 0.60 };   /* 몬스터가 떠 있는 구역 */
+
+const S = {
+  phase: 'menu',          // menu | countdown | playing | result
+  source: 'none',         // pose | motion | demo
+  score: 0, caught: 0,
+  bossKilled: false, bossSeen: false,
+  timeLeft: ROUND_SEC,
+  cdT: 0, cdShown: '', lastWhole: 0,
+  monsters: [], balls: [], particles: [], rings: [], pops: [], confetti: [],
+  players: [],
+  shake: 0, flash: 0,
+  spawnTimer: 0.8,
+  muted: false,
+  reload: 0,
+  aim: { x: 0, y: 0, ready: false, have: false },
+  boss: null, bossState: 'none', bossWarnT: 0, bossGapT: 0,
+  hintT: 0,
+  pointer: { x: 0, y: 0, active: false, pulse: 0 },
+  settings: { throw: 1.0, hit: 1.0, reload: 1.0 }
+};
+
+/* ══════════════════════════════════════════════════════════
+   1-1. 게임 시간 3단 (30초 / 1분 / 1분30초)
+   놀이 중에 바꿔도 게임을 다시 시작하지 않고 바로 반영된다.
+   ══════════════════════════════════════════════════════════ */
+function bestKey(sec) { return 'dojang.throw.best.' + sec; }
+function readBest(sec) {
+  try { return parseInt(localStorage.getItem(bestKey(sec)), 10) || 0; } catch (e) { return 0; }
+}
+function writeBest(sec, v) {
+  try { if (v > readBest(sec)) localStorage.setItem(bestKey(sec), String(v)); } catch (e) { }
+}
+function paintBest() {
+  const el = document.getElementById('bestLine');
+  if (!el) return;
+  const b = readBest(ROUND_SEC);
+  const lb = (window.DojangRound ? DojangRound.label(ROUND_SEC) : ROUND_SEC + '초');
+  el.textContent = b > 0 ? ('최고 기록 ' + b + '점 · ' + lb) : (lb + ' · 아직 기록이 없어요');
+}
+function applyRoundSec(sec) {
+  ROUND_SEC = sec;
+  const lbl = document.getElementById('howTime');
+  if (lbl) lbl.textContent = (window.DojangRound ? DojangRound.label(sec) : sec + '초');
+  /* 남은 시간이 새 제한보다 길면 새 제한에 맞춰 줄인다 */
+  if (S.phase === 'playing' || S.phase === 'countdown') {
+    if (S.timeLeft > ROUND_SEC) S.timeLeft = ROUND_SEC;
+  }
+  paintBest();
+}
+if (window.DojangRound) {
+  DojangRound.mount({ bottom: 64, right: 12 });
+  DojangRound.onChange(applyRoundSec);
+  applyRoundSec(DojangRound.get());
+}
+
+/* ══════════════════════════════════════════════════════════
+   2. 소리 (WebAudio 합성, 외부 파일 없음)
+   ══════════════════════════════════════════════════════════ */
+let AC = null, master = null;
+function audio() {
+  if (!AC) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    AC = new C();
+    master = AC.createGain();
+    master.gain.value = S.muted ? 0 : 0.9;
+    master.connect(AC.destination);
+  }
+  if (AC.state === 'suspended') AC.resume().catch(() => { });
+  return AC;
+}
+function tone(freq, dur, opts) {
+  const a = audio(); if (!a) return;
+  opts = opts || {};
+  const t0 = a.currentTime + (opts.delay || 0);
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = opts.type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  if (opts.to) o.frequency.exponentialRampToValueAtTime(Math.max(20, opts.to), t0 + dur);
+  const peak = (opts.gain === undefined ? 0.18 : opts.gain);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(master);
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function noise(dur, opts) {
+  const a = audio(); if (!a) return;
+  opts = opts || {};
+  const t0 = a.currentTime + (opts.delay || 0);
+  const len = Math.max(1, Math.floor(a.sampleRate * dur));
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = a.createBufferSource(); src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = opts.filter || 'bandpass';
+  f.frequency.setValueAtTime(opts.freq || 900, t0);
+  if (opts.to) f.frequency.exponentialRampToValueAtTime(opts.to, t0 + dur);
+  f.Q.value = opts.q || 1.1;
+  const g = a.createGain();
+  g.gain.setValueAtTime(opts.gain === undefined ? 0.3 : opts.gain, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start(t0);
+}
+const SFX = {
+  /* 공을 던지는 소리 (휙) */
+  throwBall() {
+    noise(0.16, { freq: 520, to: 2400, gain: 0.16, q: 0.7 });
+    tone(300, 0.09, { type: 'triangle', to: 170, gain: 0.09 });
+  },
+  /* 몬스터가 터지는 소리 (펑) */
+  hit() {
+    noise(0.2, { freq: 1700, to: 320, gain: 0.3, q: 0.9 });
+    tone(420, 0.14, { type: 'square', to: 90, gain: 0.15 });
+    tone(900, 0.08, { type: 'sine', to: 1500, gain: 0.09, delay: 0.02 });
+  },
+  bossHit() {
+    noise(0.22, { freq: 1100, to: 220, gain: 0.32, q: 1.2 });
+    tone(170, 0.18, { type: 'sawtooth', to: 60, gain: 0.13 });
+    tone(700, 0.1, { type: 'square', to: 300, gain: 0.08 });
+  },
+  bossDown() {
+    [392, 523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.3, { type: 'triangle', gain: 0.15, delay: i * 0.1 }));
+    noise(0.55, { freq: 900, to: 110, gain: 0.26 });
+    tone(60, 0.5, { type: 'sine', to: 30, gain: 0.3 });
+  },
+  bossWarn() {
+    tone(560, 0.2, { type: 'square', gain: 0.1 });
+    tone(420, 0.2, { type: 'square', gain: 0.1, delay: 0.22 });
+  },
+  bossFlee() { tone(520, 0.45, { type: 'sine', to: 120, gain: 0.12 }); },
+  miss() { tone(280, 0.14, { type: 'sine', to: 150, gain: 0.06 }); },
+  spawn() { tone(780, 0.08, { type: 'sine', to: 1100, gain: 0.055 }); },
+  beep(hi) { tone(hi ? 1046 : 660, 0.13, { type: 'square', gain: 0.09 }); },
+  start() { tone(880, 0.1, { type: 'square', gain: 0.1 }); tone(1320, 0.22, { type: 'square', gain: 0.1, delay: 0.1 }); },
+  end() {
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.28, { type: 'triangle', gain: 0.14, delay: i * 0.12 }));
+  },
+  tick() { tone(1200, 0.05, { type: 'square', gain: 0.05 }); }
+};
+
+/* ══════════════════════════════════════════════════════════
+   6. MediaPipe 자세 인식
+   ══════════════════════════════════════════════════════════ */
+/* 모델·임계값·사람 인정 조건은 공용 모듈(lib/pose-people.js · DojangPeople)이 정한다. */
+
+const pose = { state: 'idle', lm: null, promise: null, lastDetect: 0, lastVideoTime: -1, failReason: '' };
+
+function poseInit() {
+  if (pose.promise) return pose.promise;
+  pose.state = 'loading';
+  updateModeBadge();
+  pose.promise = DojangPeople.load().then(r => {
+    pose.lm = r.lm;
+    pose.kind = r.kind;
+    pose.state = 'ready';
+    updateModeBadge();
+    return r.lm;
+  }).catch(err => {
+    pose.state = 'error';
+    pose.failReason = (err && err.message) || String(err);
+    pose.promise = null;
+    updateModeBadge();
+    throw err;
+  });
+  return pose.promise;
+}
+
+/* 느린 PC → lite 모델로 한 번 내린다 */
+function poseDowngrade() {
+  try { if (pose.lm && pose.lm.close) pose.lm.close(); } catch (e) { }
+  pose.lm = null; pose.state = 'idle'; pose.promise = null;
+  poseInit().catch(() => { });
+}
+
+async function ensurePose(timeoutMs) {
+  if (pose.state === 'ready') return true;
+  if (pose.state === 'error' && !pose.promise) {
+    // 한 번 더 시도
+    pose.state = 'idle';
+  }
+  const p = poseInit();
+  const to = new Promise(res => setTimeout(() => res('timeout'), timeoutMs || 12000));
+  const r = await Promise.race([p.then(() => 'ok').catch(() => 'fail'), to]);
+  return r === 'ok';
+}
+
+function poseStep(t) {
+  if (pose.state !== 'ready' || !pose.lm) return;
+  if (!videoReady()) return;
+  if (t - pose.lastDetect < (pose.gap || 40)) return;   // 80ms 이하면 매 프레임, 느리면 자동으로 간격을 늘린다
+  if (video.currentTime === pose.lastVideoTime) return;
+  pose.lastDetect = t;
+  pose.lastVideoTime = video.currentTime;
+  let res;
+  const t0 = performance.now();
+  try { res = DojangPeople.detectVideo(pose.lm, video, t); } catch (e) { return; }
+  const cost = performance.now() - t0;
+  pose.cost = cost;
+  pose.gap = DojangPeople.detectGap(cost) * 1000;
+  if (DojangPeople.noteCost(cost) === 'lite' && pose.kind !== 'lite') { poseDowngrade(); return; }
+  if (res && res.landmarks) updateTracks(res.landmarks, t);
+}
+
+/* ══════════════════════════════════════════════════════════
+   3. 카메라
+   ══════════════════════════════════════════════════════════ */
+const cam = { state: 'idle', error: '', deviceId: null, stream: null, want: 1, zoom: 1, how: 'wide', canHalf: null, note: '', label: '' };
+const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+/* 화각: 늘 후면 카메라만 쓴다. 1배가 기본, 0.5배는 아이폰 후면 광각 렌즈. */
+const CAM_LEVELS = [
+  { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+  { width: { ideal: 960 }, height: { ideal: 540 } },
+  { width: { ideal: 640 }, height: { ideal: 480 } },
+  {}
+];
+const ULTRA_RE = /(ultra|울트라|광각|초광각|超広角|超广角)/i;
+const FRONT_RE = /(front|전면|앞면|前面|フロント|사용자)/i;
+let camDevs = [];
+
+function camErrorMessage(e) {
+  const n = (e && e.name) || '';
+  if (n === 'NotAllowedError' || n === 'SecurityError')
+    return '카메라 사용을 허용하지 않았어요. 주소창 옆 카메라 아이콘에서 "허용"으로 바꾸고 다시 해 주세요.';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError')
+    return '카메라를 찾지 못했어요. SplitCam(또는 아이폰 웹캠 앱)이 켜져 있는지 확인해 주세요.';
+  if (n === 'NotReadableError')
+    return '카메라가 다른 프로그램에서 쓰고 있어요. 그 프로그램을 끄고 다시 해 주세요.';
+  if (n === 'AbortError')
+    return '카메라를 켜다가 멈췄어요. 다시 한 번 눌러 주세요.';
+  if (n === 'NoFramesError')
+    return '카메라가 켜졌지만 화면을 받지 못했어요. 크롬을 다시 열고 한 번 더 시도해 주세요.';
+  return '카메라를 켜지 못했어요. 크롬을 다시 열고 한 번 더 시도해 주세요.';
+}
+
+/* video에 실제 프레임이 흐르기 시작할 때까지 기다린다 (기본 1.5초) */
+function waitForFrames(ms) {
+  if (video.videoWidth > 0 && video.readyState >= 2) return Promise.resolve(true);
+  return new Promise(res => {
+    const evs = ['loadeddata', 'canplay', 'playing', 'timeupdate', 'resize'];
+    let done = false, to = null;
+    const check = () => { if (video.videoWidth > 0 && video.readyState >= 2) fin(true); };
+    const fin = ok => {
+      if (done) return; done = true;
+      if (to) clearTimeout(to);
+      evs.forEach(ev => video.removeEventListener(ev, check));
+      res(ok);
+    };
+    evs.forEach(ev => video.addEventListener(ev, check));
+    to = setTimeout(() => fin(video.videoWidth > 0), ms || 1500);
+    check();
+  });
+}
+
+/* 지금 잡힌 카메라 이름을 메뉴에 작게 보여 준다 */
+function paintCamLine() {
+  const line = document.getElementById('camLine');
+  const nameEl = document.getElementById('camName');
+  const sw = document.getElementById('camSwitchBtn');
+  const label = (cam.label || '').trim();
+  if (line) line.style.display = label ? '' : 'none';
+  if (nameEl) nameEl.textContent = label ? '연결됨: ' + label : '';
+  if (sw) sw.style.display = (!IS_MOBILE && camDevs.length > 1) ? '' : 'none';
+}
+
+/* 카메라 목록 (장치 라벨은 권한을 한 번 허용해야 보인다) */
+async function listCameras() {
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    camDevs = devs.filter(d => d.kind === 'videoinput');
+  } catch (e) { camDevs = []; }
+  return camDevs;
+}
+
+/* 줌 제약: 광각으로 넓힐 수 있는 기기(줌 최소값 < 1)만 인정 */
+function camCapsZoom(track) {
+  try {
+    if (track && track.getCapabilities) {
+      const c = track.getCapabilities();
+      if (c && c.zoom && typeof c.zoom.min === 'number' && c.zoom.max > c.zoom.min) return c.zoom;
+    }
+  } catch (e) { }
+  return null;
+}
+
+/* 후면 장치 중 광각(울트라 와이드) 렌즈 찾기 */
+function findUltraCam() {
+  for (const d of camDevs) {
+    const l = d.label || '';
+    if (!l || FRONT_RE.test(l)) continue;
+    if (ULTRA_RE.test(l)) return d;
+  }
+  return null;
+}
+
+/* initCamera({zoom:1|0.5, deviceId:'', viaUltra:false}) */
+async function initCamera(opts) {
+  opts = opts || {};
+  if (phone.ready) return true;   /* 폰 카메라를 쓰는 중에는 PC 카메라를 잡지 않는다 */
+  const want = opts.zoom === 0.5 ? 0.5 : (opts.zoom === 1 ? 1 : (cam.want === 0.5 ? 0.5 : 1));
+  const forced = opts.deviceId || '';
+  cam.error = '';
+  cam.note = '';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    cam.state = 'error';
+    cam.error = '이 브라우저에서는 카메라를 켤 수 없어요. 크롬(Chrome)으로 열어 주세요.';
+    setStatus(cam.error, true);
+    return false;
+  }
+  cam.state = 'loading';
+  setStatus('카메라를 켜고 있어요…');
+  try {
+    if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
+    /* 시도 순서
+       - 모바일: 지정 장치 → 후면 정확 → 후면 우선 → 기본
+       - PC: 지정 장치 → 기본 카메라(크롬에 설정한 SplitCam 등) → 후면 우선 */
+    const bases = [];
+    if (forced) bases.push({ deviceId: { exact: forced } });
+    if (IS_MOBILE) {
+      bases.push({ facingMode: { exact: 'environment' } });
+      bases.push({ facingMode: 'environment' });
+      bases.push({});
+    } else {
+      bases.push({});
+      bases.push({ facingMode: 'environment' });
+    }
+    const list = [];
+    bases.forEach(b => CAM_LEVELS.forEach(lv => list.push(Object.assign({}, lv, b))));
+    let stream = null, lastErr = null;
+    for (const v of list) {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+        /* 폰 카메라가 먼저(또는 도중에) 붙었으면 PC 카메라는 버린다 */
+        if (phone.ready || dcam.stream) {
+          try { s.getTracks().forEach(t => t.stop()); } catch (e) { }
+          video.srcObject = dcam.stream || null;
+          return true;
+        }
+        video.srcObject = s;
+        try { await video.play(); } catch (e) { }
+        /* 빈 검은 화면 상태로 시작하지 않도록 실제 프레임을 기다린다 */
+        const gotFrames = await waitForFrames(1500);
+        if (!gotFrames) {
+          try { s.getTracks().forEach(t => t.stop()); } catch (e) { }
+          video.srcObject = null;
+          lastErr = { name: 'NoFramesError' };
+          continue;
+        }
+        stream = s;
+        break;
+      } catch (e) {
+        lastErr = e;
+        const n = (e && e.name) || '';
+        if (n === 'NotAllowedError' || n === 'NotReadableError' || n === 'SecurityError') throw e;
+      }
+    }
+    if (!stream) throw (lastErr || new Error('camera'));
+    cam.stream = stream;
+    const track = stream.getVideoTracks()[0];
+    let set = {};
+    try { set = track.getSettings ? track.getSettings() : {}; } catch (e) { }
+    cam.deviceId = set.deviceId || forced || null;
+    cam.label = (track && track.label) || '';
+    cam.state = 'ready';
+    await listCameras();
+    paintCamLine();
+
+    /* 1배 / 0.5배 정하기 */
+    const caps = camCapsZoom(track);
+    const ultra = findUltraCam();
+    const zoomOk = !!(caps && caps.min < 0.95);
+    cam.canHalf = zoomOk || !!(ultra && ultra.deviceId && ultra.deviceId !== cam.deviceId);
+    cam.zoom = 1; cam.how = 'wide';
+    let note = '';
+    if (want === 0.5) {
+      if (opts.viaUltra) {
+        if (forced && cam.deviceId === forced) { cam.zoom = 0.5; cam.how = 'device'; }
+        else note = '이 기기에서는 0.5배(광각)를 쓸 수 없어 1배로 보여 드려요.';
+      } else if (zoomOk) {
+        try {
+          await track.applyConstraints({ advanced: [{ zoom: caps.min }] });
+          cam.zoom = 0.5; cam.how = 'zoom';
+        } catch (e) { }
+      }
+      if (cam.zoom !== 0.5) {
+        if (ultra && ultra.deviceId && ultra.deviceId !== cam.deviceId) {
+          return await initCamera({ zoom: 0.5, deviceId: ultra.deviceId, viaUltra: true });
+        }
+        cam.canHalf = false;
+        note = '이 기기에서는 0.5배(광각)를 쓸 수 없어요. 1배로 놀이 주세요.';
+      }
+    }
+    cam.note = note;
+    paintZoom();
+    if (note) setStatus(note, true);
+    else setStatus(cam.zoom === 0.5
+      ? '후면 카메라 0.5배로 준비했어요! 아이들이 화면 안에 다 보이게 맞춰 주세요.'
+      : '카메라 준비 완료! 아이들이 화면 안에 다 보이게 카메라를 맞춰 주세요.');
+    return true;
+  } catch (e) {
+    cam.state = 'error';
+    cam.error = camErrorMessage(e);
+    setStatus(cam.error, true);
+    return false;
+  }
+}
+
+/* 1배 / 0.5배 단추 표시 */
+function paintZoom() {
+  const seg = document.getElementById('zoomSeg');
+  if (!seg) return;
+  const shown = cam.state === 'ready' ? cam.zoom : cam.want;
+  [...seg.children].forEach(el => {
+    const isHalf = el.dataset.z === '05';
+    el.classList.toggle('on', isHalf === (shown === 0.5));
+    el.classList.toggle('off', isHalf && cam.canHalf === false);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   3-1. 폰 카메라 (QR · WebRTC)
+   PC에 프로그램을 깔지 않고, 폰 기본 카메라로 QR만 찍어 영상을 받아 온다.
+   ══════════════════════════════════════════════════════════ */
+/* 게임을 바꿔도 폰 QR을 다시 찍지 않도록, 공용 모듈(lib/camera.js · DojangCam)이
+   방 번호를 localStorage(dojang.cam.room)에 기억하고 다음 페이지에서 자동으로 잇는다.
+   PC 웹캠(스플릿캠·Iriun) 쪽은 이 게임의 기존 initCamera()를 그대로 쓴다. */
+const phone = { peer: null, room: '', dconn: null, call: null, stream: null, ready: false, active: false };
+const dcam = DojangCam.create({ page: 'throw' });
+dcam.video = video;                 // 이 게임이 그리는 <video id="cam">을 그대로 쓴다
+
+/* ================= 인원 고정 (새 사람 난입 방지) ================= */
+const lockUi = DojangLock.create({
+  players: () => S.players,
+  video: () => video,
+  shouldAuto: () => S.source !== 'demo'
+});
+let phoneWasLinked = false;
+
+const phoneSel = id => document.getElementById(id);
+function phoneMsg(text, info) {
+  const el = phoneSel('phoneMsg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'phoneMsg' + (text ? '' : ' hidden') + (info ? ' info' : '');
+}
+function phoneMeta() {
+  const r = phoneSel('phoneRoom'), a = phoneSel('phoneAddr');
+  if (r) r.textContent = phone.room || '----';
+  if (a) a.textContent = location.protocol === 'file:'
+    ? 'yongindae-thekick-games.netlify.app/cam.html'
+    : (location.host + location.pathname.replace(/[^/]*$/, '') + 'cam.html');
+}
+function phoneUnlinkShown(on) {
+  const b = phoneSel('phoneUnlink');
+  if (b) b.style.display = on ? '' : 'none';
+}
+function phoneMapBtn() {
+  const b = phoneSel('phoneBtn');
+  if (b) b.textContent = phone.ready ? '📱 폰 카메라 연결됨' : '📱 폰 카메라 QR 연결';
+}
+function showToast(text) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = text;
+  document.getElementById('stage').appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.remove(), 400);
+  }, 3200);
+}
+function phoneDrawQr() { /* QR은 공용 모듈이 그린다 */ }
+
+/* 공용 모듈 상태 → 이 게임의 카메라 상태로 옮긴다 */
+function phoneApply(st) {
+  phone.room = st.room || '';
+  phone.ready = st.phase === 'linked';
+  phone.active = phone.ready;
+  phone.peer = dcam.peer; phone.dconn = dcam.dconn;
+  phone.call = dcam.call; phone.stream = dcam.stream;
+
+  if (st.phase === 'linked' && st.ready) {
+    if (cam.stream) {
+      try { cam.stream.getTracks().forEach(t => t.stop()); } catch (e) { }
+      cam.stream = null;
+    }
+    if(dcam.stream && video.srcObject !== dcam.stream){
+      video.srcObject = dcam.stream;
+      try { video.play(); } catch (e) { }
+    }
+    cam.state = 'ready';
+    cam.deviceId = null;
+    cam.want = 1; cam.zoom = 1; cam.how = 'phone'; cam.canHalf = false;
+    cam.label = '📱 폰 카메라';
+    paintCamLine();
+    paintZoom();
+    updateModeBadge();
+    setStatus('폰 카메라 연결 완료! 폰 화면이 게임으로 들어오고 있어요.');
+    phoneUnlinkShown(true);
+    phoneCloseUi();
+    phoneMapBtn();
+    if (!phoneWasLinked) showToast('📱 폰 카메라 연결 완료!');
+    phoneWasLinked = true;
+    phoneMsg('연결됨: 📱 폰 카메라　·　영상이 게임으로 들어오고 있어요', true);
+    return;
+  }
+
+  if (phoneWasLinked && (st.phase === 'lost' || st.phase === 'error' || st.phase === 'idle')) {
+    phoneWasLinked = false;
+    if (cam.state === 'ready' && !cam.stream) {
+      cam.state = 'idle';
+      cam.label = '';
+      paintCamLine();
+      try { video.srcObject = null; } catch (e) { }
+      if (S.phase !== 'menu') {
+        elResult.classList.add('hidden');
+        elMenu.classList.remove('hidden');
+        S.phase = 'menu';
+      }
+      setStatus(st.phase === 'lost'
+        ? '폰 영상이 끊겼어요. 폰 화면을 그대로 두면 다시 이어집니다.'
+        : '폰 카메라 연결이 끊겼어요.', true);
+    }
+    phoneUnlinkShown(false);
+    phoneMapBtn();
+  }
+
+  if (st.phase === 'waiting' || st.phase === 'connecting') phoneMsg('폰으로 위 QR을 찍어 주세요', true);
+  else if (st.phase === 'lost') phoneMsg('폰 카메라를 다시 찾는 중이에요. 폰 화면을 그대로 두세요.', true);
+  else if (st.phase === 'error') phoneMsg(st.message || '카메라 연결을 확인해 주세요.', false);
+  else if (st.phase === 'idle') phoneMsg('', false);
+}
+dcam.onState = phoneApply;
+dcam.init();
+setTimeout(() => phoneApply(dcam.state()), 0);
+
+function phoneOpenUi() {
+  const ui = phoneSel('phoneModal');
+  if (!ui) return;
+  ui.classList.remove('hidden');
+  phoneMapBtn();
+  const st = dcam.state();
+  if (st.phase === 'linked') {
+    phoneUnlinkShown(true);
+    phoneMsg('연결됨: 📱 폰 카메라　·　영상이 게임으로 들어오고 있어요', true);
+    return;
+  }
+  phoneUnlinkShown(false);
+  dcam.startPairing({
+    qr: phoneSel('phoneQrBox'),
+    room: phoneSel('phoneRoom'),
+    addr: phoneSel('phoneAddr'),
+    msg: phoneSel('phoneMsg')
+  });
+}
+function phoneCloseUi() {
+  dcam.closePairing();
+  const ui = phoneSel('phoneModal');
+  if (ui) ui.classList.add('hidden');
+}
+function phoneUnlink() {
+  dcam.unlink();
+  phone.ready = false;
+  phone.active = false;
+  phoneWasLinked = false;
+  if (cam.state === 'ready' && !cam.stream) {
+    cam.state = 'idle';
+    cam.label = '';
+    paintCamLine();
+    try { video.srcObject = null; } catch (e) { }
+    if (S.phase !== 'menu') {
+      elResult.classList.add('hidden');
+      elMenu.classList.remove('hidden');
+      S.phase = 'menu';
+    }
+  }
+  phoneMeta();
+  phoneMsg('폰 연결을 끊었어요. 다시 연결하려면 \'새 번호\'를 눌러 주세요.', true);
+  phoneUnlinkShown(false);
+  phoneMapBtn();
+}
+
+(function phoneUiInit() {
+  const open = phoneSel('phoneBtn');
+  if (open) open.addEventListener('click', () => { audio(); phoneOpenUi(); });
+  const close = phoneSel('phoneClose');
+  if (close) close.addEventListener('click', phoneCloseUi);
+  const neu = phoneSel('phoneNew');
+  if (neu) neu.addEventListener('click', () => {
+    dcam.unlink();
+    dcam.startPairing({ qr: phoneSel('phoneQrBox'), room: phoneSel('phoneRoom'),
+                        addr: phoneSel('phoneAddr'), msg: phoneSel('phoneMsg') });
+    phoneUnlinkShown(false);
+    phoneMapBtn();
+  });
+  const unl = phoneSel('phoneUnlink');
+  if (unl) unl.addEventListener('click', phoneUnlink);
+  const modal = phoneSel('phoneModal');
+  if (modal) modal.addEventListener('click', e => { if (e.target === modal) phoneCloseUi(); });
+  phoneMeta();
+})();
+
+/* ══════════════════════════════════════════════════════════
+   4. 좌표 변환 (영상 → 화면, 거울 모드 + 화면 채우기)
+   ══════════════════════════════════════════════════════════ */
+function videoReady() {
+  return video && video.readyState >= 2 && video.videoWidth > 0;
+}
+/** 영상 정규좌표(0~1) → 화면 좌표. 좌우는 거울처럼 뒤집는다. */
+function toScreen(nx, ny) {
+  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const s = Math.max(view.W / vw, view.H / vh);
+  const dw = vw * s, dh = vh * s;
+  const ox = (view.W - dw) / 2, oy = (view.H - dh) / 2;
+  return { x: view.W - (ox + nx * dw), y: oy + ny * dh };
+}
+
+/* ══════════════════════════════════════════════════════════
+   5. 사람 추적 (한 명 모드 · 손목 위치까지)
+   ══════════════════════════════════════════════════════════ */
+function newHand() {
+  return { x: 0, y: 0, z: 0, live: false, seen: 0, hist: [], spd: 0, fwd: 0, cool: 0 };
+}
+function makePlayer() {
+  return {
+    cx: 0, cy: 0, bw: 120, ankleY: 0, kneeY: 0, headY: 0,
+    lastSeen: now(), born: now(), held: false, lm: null,
+    hands: [newHand(), newHand()]
+  };
+}
+function pushHand(h, x, y, z, t) {
+  h.live = true; h.x = x; h.y = y; h.z = z; h.seen = t;
+  h.hist.push({ x: x, y: y, z: z, t: t });
+  while (h.hist.length > 18) h.hist.shift();
+  while (h.hist.length && t - h.hist[0].t > 420) h.hist.shift();
+  let peakSpd = 0, peakFwd = 0;
+  for (let i = 0; i < h.hist.length; i++) {
+    const a = h.hist[i], age = t - a.t;
+    if (age < 40 || age > 280) continue;
+    const dt = age / 1000;
+    const sp = Math.hypot(x - a.x, y - a.y) / dt;
+    const fw = (a.z - z) / dt;                  /* z 가 작아지면(카메라 쪽으로) 양수 */
+    const w = 1 - Math.max(0, age - 70) / 380;
+    if (sp * w > peakSpd) peakSpd = sp * w;
+    if (fw * w > peakFwd) peakFwd = fw * w;
+  }
+  h.spd = Math.max(peakSpd, (h.spd || 0) * 0.80);
+  h.fwd = Math.max(peakFwd, (h.fwd || 0) * 0.80);
+  if (h.spd < 34) h.spd = 0;
+  if (h.fwd < 0.06) h.fwd = 0;
+}
+
+function updateTracks(poses, t) {
+  const people = DojangPeople.track(poses, {
+    map: function (p) { const s = toScreen(p.x, p.y); return { x: s.x / view.W, y: s.y / view.H }; },
+    maxPeople: 1,
+    now: t
+  });
+  const vis = (p, th) => !p || p.visibility === undefined ? true : p.visibility > (th === undefined ? 0.2 : th);
+  let det = null;
+  if (people && people.length) {
+    const lm = people[0].lm;
+    if (lm) {
+      const hipSrc = (lm[23] && lm[24] && vis(lm[23], 0.18) && vis(lm[24], 0.18)) ? [lm[23], lm[24]]
+        : ((lm[11] && lm[12] && vis(lm[11], 0.18) && vis(lm[12], 0.18)) ? [lm[11], lm[12]] : null);
+      if (hipSrc) {
+        const hL = toScreen(hipSrc[0].x, hipSrc[0].y);
+        const hR = toScreen(hipSrc[1].x, hipSrc[1].y);
+        const feet = [];
+        for (let k = 0; k < 2; k++) {
+          const ank = k === 0 ? lm[27] : lm[28];
+          const toe = k === 0 ? lm[31] : lm[32];
+          const heel = k === 0 ? lm[29] : lm[30];
+          let pt;
+          if (ank && vis(ank, 0.12)) pt = toScreen(ank.x, ank.y);
+          else if (toe && vis(toe, 0.12)) pt = toScreen(toe.x, toe.y);
+          else if (heel && vis(heel, 0.12)) pt = toScreen(heel.x, heel.y);
+          else pt = { x: (hL.x + hR.x) / 2, y: (hL.y + hR.y) / 2 + view.H * 0.16 };
+          feet.push(pt);
+        }
+        let headY = null;
+        for (let i = 0; i < 3; i++) {
+          const q = lm[[0, 11, 12][i]];
+          if (q && vis(q, 0.18)) {
+            const s = toScreen(q.x, q.y);
+            if (headY === null || s.y < headY) headY = s.y;
+          }
+        }
+        det = {
+          cx: (hL.x + hR.x) / 2,
+          cy: (hL.y + hR.y) / 2,
+          bw: Math.max(50, Math.hypot(hL.x - hR.x, hL.y - hR.y) * 2.8),
+          ankleY: (feet[0].y + feet[1].y) / 2,
+          kneeY: ((lm[25] ? toScreen(lm[25].x, lm[25].y).y : (hL.y + hR.y) / 2) +
+                  (lm[26] ? toScreen(lm[26].x, lm[26].y).y : (hL.y + hR.y) / 2)) / 2,
+          headY: headY === null ? (hL.y + hR.y) / 2 - view.H * 0.15 : headY,
+          held: !!people[0].held,
+          lm: lm,
+          hands: [0, 1].map(function (k) {
+            const wr = k === 0 ? lm[15] : lm[16];
+            const el = k === 0 ? lm[13] : lm[14];
+            const src = (wr && vis(wr, 0.22)) ? wr : ((el && vis(el, 0.22)) ? el : null);
+            if (!src) return null;
+            const s = toScreen(src.x, src.y);
+            return { x: s.x, y: s.y, z: (typeof src.z === 'number' ? src.z : 0) };
+          })
+        };
+      }
+    }
+  }
+
+  let p = S.players[0];
+  if (!det) return;                       /* 놓쳐도 지우지 않는다 (추적기가 5.5초 버틴다) */
+  if (!p) {
+    p = makePlayer();
+    p.born = t;
+    if (det.cx) p.cx = det.cx;
+    if (det.ankleY) p.ankleY = det.ankleY;
+    S.players[0] = p;
+    S.freshT = 0.9;                       /* '새로 잡힘' 표시 */
+  }
+  p.cx = det.cx; p.cy = det.cy; p.bw = det.bw;
+  p.ankleY = det.ankleY; p.kneeY = det.kneeY; p.headY = det.headY;
+  p.lm = det.lm; p.lastSeen = t; p.held = det.held;
+  if (det.held) return;                   /* 유지 중에는 지난 손 위치를 새로 넣지 않는다 */
+  for (let k = 0; k < 2; k++) {
+    const h = det.hands[k];
+    if (h) pushHand(p.hands[k], h.x, h.y, h.z, t);
+    else p.hands[k].live = false;
+  }
+}
+
+/* ── 인식 세기 (현장 조정) ─────────────────────────────────
+   공용 모듈(pose-people.js)의 1명 모드 진입 기준을 이 게임에서만 조금 더 푼다.
+   DojangPeople.CONFIG 의 soloEntry 는 추적기가 같은 객체를 계속 보므로
+   값을 바꾸면 바로 다음 프레임부터 적용된다. */
+function applyRecog() {
+  try {
+    const P = DojangPeople.CONFIG;
+    if (!P || !P.soloEntry) return;
+    const k = clamp(S.settings.recog || 1, 0.7, 1.8);
+    P.minFarShoulderVis = 0.20;          /* 옆모습도 인정 */
+    const e = P.soloEntry, d = P.soloEntryDark || P.soloEntry;
+    e.minFarShoulderVis = 0.20;
+    e.minKeyVis = clamp(0.42 / k, 0.18, 0.6);
+    e.minShoulderVis = clamp(0.34 / k, 0.14, 0.55);
+    e.minAvgVis = clamp(0.32 / k, 0.14, 0.5);
+    e.minBoxH = clamp(0.15 / k, 0.075, 0.22);
+    e.minBoxHPartial = clamp(0.20 / k, 0.10, 0.30);
+    e.minKeyHits = 2;
+    if (d && d !== e) {
+      d.minFarShoulderVis = 0.16;
+      d.minKeyVis = clamp(0.36 / k, 0.16, 0.5);
+      d.minShoulderVis = clamp(0.28 / k, 0.12, 0.5);
+      d.minAvgVis = clamp(0.28 / k, 0.12, 0.45);
+      d.minBoxH = clamp(0.13 / k, 0.06, 0.20);
+      d.minBoxHPartial = clamp(0.18 / k, 0.09, 0.26);
+      d.minKeyHits = 2;
+    }
+  } catch (e) { }
+}
+
+/* ══════════════════════════════════════════════════════════
+   7. 움직임 감지 (자세 인식이 안 될 때의 간이 대체)
+   - 가장 큰 움직임 덩어리를 아이로 본다 (좌우 위치)
+   - 덩어리 넓이가 갑자기 커지면(카메라 쪽으로 몸을 내지름) 던진 것으로 본다
+   ══════════════════════════════════════════════════════════ */
+const MW = 160, MH = 90, CELL = 8;
+const mCanvas = document.createElement('canvas');
+mCanvas.width = MW; mCanvas.height = MH;
+const mCtx = mCanvas.getContext('2d', { willReadFrequently: true });
+const motion = { prev: null, lastTick: 0, gray: new Float32Array(MW * MH), area: 0, areaPrev: 0, areaVel: 0, cx: 0, cy: 0, n: 0, jump: 0 };
+
+function motionReset() { motion.prev = null; motion.lastTick = 0; motion.area = 0; motion.areaPrev = 0; motion.areaVel = 0; motion.jump = 0; }
+
+function motionStep(t) {
+  if (!videoReady()) return;
+  if (t - motion.lastTick < 55) return;
+  motion.lastTick = t;
+
+  mCtx.save();
+  mCtx.setTransform(-1, 0, 0, 1, MW, 0);
+  mCtx.drawImage(video, 0, 0, MW, MH);
+  mCtx.restore();
+
+  let img;
+  try { img = mCtx.getImageData(0, 0, MW, MH); } catch (e) { return; }
+  const d = img.data;
+  const g = motion.gray;
+
+  if (!motion.prev) {
+    for (let i = 0, p = 0; i < g.length; i++, p += 4) g[i] = d[p] * 0.3 + d[p + 1] * 0.59 + d[p + 2] * 0.11;
+    motion.prev = Float32Array.from(g);
+    return;
+  }
+
+  const thresh = 24 / Math.max(0.5, 1.2 * S.settings.throw);
+  let n = 0, sx = 0, sy = 0, maxY = 0;
+  for (let y = 0; y < MH; y++) {
+    for (let x = 0; x < MW; x++) {
+      const p = x + y * MW;
+      const gray = d[p * 4] * 0.3 + d[p * 4 + 1] * 0.59 + d[p * 4 + 2] * 0.11;
+      g[p] = gray;
+      if (Math.abs(gray - motion.prev[p]) > thresh) {
+        n++; sx += x; sy += y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  motion.prev = Float32Array.from(g);
+
+  motion.areaPrev = motion.area;
+  motion.area = n / (MW * MH);
+  motion.areaVel = (motion.area - motion.areaPrev) / 0.055;
+  motion.n = n;
+
+  if (n > 60) {
+    const sc = toScreen((sx / n) / MW, (sy / n) / MH);
+    motion.cx = sc.x;
+    motion.cy = sc.y;
+    const t2 = now();
+    let p = S.players[0];
+    if (!p) { p = makePlayer(); p.born = t2; S.players[0] = p; S.freshT = 0.9; }
+    p.cx = sc.x;
+    p.cy = sc.y;
+    p.ankleY = view.H * 0.80;
+    p.bw = Math.max(view.W * 0.08, Math.sqrt(n) * 26 * view.k);
+    p.lastSeen = t2;
+    p.held = false;
+    p.motion = true;
+    p.hands.forEach(h => { h.live = false; });
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   8. 몬스터 · 보스
+   ══════════════════════════════════════════════════════════ */
+const PALETTE = [
+  { body: '#b06bff', dark: '#6f2fd0', horn: '#ffe066', name: '보라' },
+  { body: '#5fd38d', dark: '#1f8f57', horn: '#fff3b0', name: '초록' },
+  { body: '#ff7a7a', dark: '#c93232cc', horn: '#ffe066', name: '빨강' },
+  { body: '#5ec8f2', dark: '#1c86bd', horn: '#fff3b0', name: '파랑' },
+  { body: '#ffb44d', dark: '#c47a1c', horn: '#fff3b0', name: '주황' }
+];
+const BOSS_COL = { body: '#ff5f8d', dark: '#a11d47', horn: '#ffe066', name: '보스' };
+let monSeq = 0;
+
+function playerNow() {
+  const p = S.players[0];
+  if (!p) return null;
+  return (now() - p.lastSeen < 1600) ? p : null;
+}
+
+function spawnMonster() {
+  const W = view.W, H = view.H;
+  const p = playerNow();
+  const r = H * rand(0.058, 0.082);
+  let bestX = null, bestScore = -1e9;
+  for (let i = 0; i < 26; i++) {
+    const x = rand(W * 0.12, W * 0.88);
+    let sep = W;                        /* 다른 몬스터와 떨어진 거리 */
+    for (let k = 0; k < S.monsters.length; k++) {
+      const o = S.monsters[k];
+      if (o.state !== 'alive') continue;
+      sep = Math.min(sep, Math.abs(o.x - x));
+    }
+    if (sep < W * 0.16) continue;
+    /* 아이가 서 있는 자리에서 너무 가까우면 '걸어가는 재미'가 없다 */
+    const near = p ? Math.abs(p.cx - x) : W * 0.4;
+    if (near < W * 0.11) continue;
+    const sc = Math.min(sep, W * 0.5) + Math.min(near, W * 0.45) * 0.5;
+    if (sc > bestScore) { bestScore = sc; bestX = x; }
+  }
+  if (bestX === null) bestX = rand(W * 0.15, W * 0.85);
+  const y = H * rand(MON_BAND.y0, MON_BAND.y1);
+  const col = pick(PALETTE);
+  const m = {
+    id: ++monSeq, x: bestX, y: y, baseX: bestX, baseY: y, r: r, col: col,
+    age: 0, phase: rand(0, TAU), life: rand(4.3, 5.6),
+    state: 'alive', dieT: 0, fleeT: 0, flash: 0, isBoss: false
+  };
+  S.monsters.push(m);
+  SFX.spawn();
+  S.rings.push({ x: m.x, y: m.y, r0: r * 0.4, r1: r * 1.5, life: 0.45, max: 0.45, color: hexA(col.body, .9), w: 5 * view.k });
+}
+
+function spawnBoss() {
+  const W = view.W, H = view.H;
+  const p = playerNow();
+  let bx = W * 0.5;
+  if (p) bx = (p.cx < W * 0.5) ? W * 0.72 : W * 0.28;
+  const b = {
+    id: ++monSeq, x: bx, y: H * 0.40, baseX: bx, baseY: H * 0.40,
+    r: H * 0.175, col: BOSS_COL, age: 0, phase: 0,
+    hp: 5, hpMax: 5, state: 'alive', dieT: 0, fleeT: 0, flash: 0,
+    timeLeft: 12, isBoss: true
+  };
+  S.boss = b;
+  S.bossSeen = true;
+  S.bossState = 'fight';
+  /* 일반 몬스터는 물러난다 */
+  S.monsters.forEach(function (m) { if (m.state === 'alive') { m.state = 'flee'; m.fleeT = 0; } });
+  S.shake = 20 * view.k;
+  S.flash = 0.8;
+  S.rings.push({ x: b.x, y: b.y, r0: b.r * 0.2, r1: b.r * 2.6, life: 0.7, max: 0.7, color: 'rgba(255,95,141,.95)', w: 18 * view.k });
+}
+
+/* ══════════════════════════════════════════════════════════
+   9. 조준 · 던지기 · 공 · 명중
+   ══════════════════════════════════════════════════════════ */
+function aimTarget() {
+  const W = view.W, H = view.H;
+  const p = playerNow();
+  if (!p) return { x: W * 0.5, y: H * 0.52, have: false };
+  let hy = null;
+  for (let k = 0; k < 2; k++) {
+    const h = p.hands[k];
+    if (h && h.live && now() - h.seen < 600 && h.y > H * 0.06 && h.y < H * 0.97) {
+      if (hy === null || h.y < hy) hy = h.y;      /* 든 손(더 높은 손)의 높이 */
+    }
+  }
+  if (hy === null) hy = (p.headY || p.cy) + H * 0.06;
+  return { x: p.cx, y: clamp(hy, H * 0.12, H * 0.9), have: true };
+}
+function updateAim(dt) {
+  const tgt = aimTarget();
+  const a = 1 - Math.exp(-dt / 0.16);            /* 0.16초쯤 부드럽게 따라온다 */
+  if (!S.aim.ready) { S.aim.x = tgt.x; S.aim.y = tgt.y; S.aim.ready = true; }
+  else {
+    S.aim.x += (tgt.x - S.aim.x) * a;
+    S.aim.y += (tgt.y - S.aim.y) * a;
+  }
+  S.aim.have = tgt.have;
+}
+
+function bandXOf(m) {
+  const W = view.W;
+  const base = m.isBoss ? Math.max(m.r * 1.05, W * 0.10) : Math.max(m.r * 1.15, W * 0.075);
+  return base * S.settings.hit;
+}
+
+/* 지금 서 있는 자리에서 맞힐 수 있는 몬스터 (없으면 null) */
+function pickTarget(cx, cy) {
+  const H = view.H;
+  const pool = [];
+  if (S.boss && S.boss.state === 'alive') pool.push(S.boss);
+  for (let i = 0; i < S.monsters.length; i++) {
+    const m = S.monsters[i];
+    if (m.state === 'alive') pool.push(m);
+  }
+  let best = null, bestScore = 1e9;
+  for (let i = 0; i < pool.length; i++) {
+    const m = pool[i];
+    const band = bandXOf(m);
+    const dx = Math.abs(cx - m.x);
+    if (dx > band) continue;
+    const dy = Math.abs(cy - m.y);
+    const sc = dx / band + 0.35 * Math.min(1.6, dy / (H * 0.30));
+    if (sc < bestScore) { bestScore = sc; best = m; }
+  }
+  return best;
+}
+
+function nearestMonster(cx) {
+  const pool = [];
+  if (S.boss && S.boss.state === 'alive') pool.push(S.boss);
+  for (let i = 0; i < S.monsters.length; i++) if (S.monsters[i].state === 'alive') pool.push(S.monsters[i]);
+  let best = null, bd = 1e9;
+  for (let i = 0; i < pool.length; i++) {
+    const d = Math.abs(pool[i].x - cx);
+    if (d < bd) { bd = d; best = pool[i]; }
+  }
+  return best;
+}
+
+function reloadTime() {
+  const boss = !!(S.boss && S.boss.state === 'alive');
+  return (boss ? RELOAD_BOSS : RELOAD_NORMAL) * S.settings.reload;
+}
+
+function canThrow() { return S.phase === 'playing' && S.reload <= 0; }
+
+function doThrow() {
+  if (!canThrow()) return false;
+  const W = view.W, H = view.H;
+  const cx = S.aim.x, cy = S.aim.y;
+  S.reload = reloadTime();
+  SFX.throwBall();
+  S.rings.push({ x: cx, y: cy, r0: H * 0.015, r1: H * 0.11, life: 0.24, max: 0.24, color: 'rgba(255,255,255,.9)', w: 4 * view.k });
+  const target = pickTarget(cx, cy);
+  spawnBall(cx, cy, target);
+  return true;
+}
+
+function spawnBall(x, y, target) {
+  const H = view.H, W = view.W;
+  let tx, ty, dur;
+  if (target) {
+    tx = target.x; ty = target.y;
+    dur = clamp(Math.hypot(tx - x, ty - y) / (W * 2.0), 0.18, 0.36);
+  } else {
+    tx = x + (x - W * 0.5) * 0.30;
+    ty = -H * 0.2;
+    dur = 0.30;
+  }
+  S.balls.push({
+    x: x, y: y, sx: x, sy: y, tx: tx, ty: ty, t: 0, dur: dur,
+    target: target || null, r0: H * 0.075, r1: H * 0.026, rr: H * 0.075,
+    spin: rand(-5, 5), rot: 0
+  });
+}
+
+/* 손목이 카메라 쪽으로 빠르게 나아가거나 팔을 앞으로 내지르면 '던졌다' */
+function detectThrow() {
+  const p = playerNow();
+  if (!p || !canThrow()) return;
+  const H = view.H;
+  const need2d = H * 0.45 / Math.max(0.5, S.settings.throw);   /* 화면 높이/초 */
+  const needZ = 0.50 / Math.max(0.5, S.settings.throw);
+  for (let k = 0; k < 2; k++) {
+    const h = p.hands[k];
+    if (!h || !h.live || h.cool > 0) continue;
+    if (now() - h.seen > 320) continue;
+    if (h.spd >= need2d || h.fwd >= needZ) {
+      h.cool = 0.45;
+      h.hist.length = 0;
+      h.spd = 0; h.fwd = 0;
+      doThrow();
+      return;
+    }
+  }
+}
+
+function hitMonster(m) {
+  if (m.state !== 'alive') return;
+  if (m.isBoss) { hitBoss(m); return; }
+  m.state = 'dying'; m.dieT = 0;
+  S.caught++;
+  S.score += 10;
+  burst(m.x, m.y, m.col.body, 1.0, m.r);
+  SFX.hit();
+  S.pops.push({ x: m.x, y: m.y - m.r - view.H * 0.04, vy: -110 * view.k, text: '+10', color: '#ffe066', size: view.H * 0.058, life: 0.9, max: 0.9, pop: 1 });
+  S.pops.push({ x: m.x, y: m.y, vy: -12 * view.k, text: pick(['펑!', '빡!', '쾅!', '팡!']), color: '#ffffff', size: view.H * 0.062, life: 0.44, max: 0.44, pop: 1, outline: m.col.dark });
+  S.shake = Math.min(16 * view.k, S.shake + 9 * view.k);
+}
+
+function hitBoss(b) {
+  if (b.state !== 'alive') return;
+  b.hp--;
+  b.flash = 1;
+  S.score += 10;
+  burst(b.x + rand(-b.r * 0.4, b.r * 0.4), b.y + rand(-b.r * 0.4, b.r * 0.4), b.col.body, 0.8, b.r * 0.5);
+  S.pops.push({ x: b.x, y: b.y - b.r - view.H * 0.03, vy: -90 * view.k, text: '+10', color: '#ffe066', size: view.H * 0.05, life: 0.8, max: 0.8, pop: 1 });
+  S.shake = Math.min(20 * view.k, S.shake + 12 * view.k);
+  if (b.hp <= 0) bossDown(b);
+  else SFX.bossHit();
+}
+
+function bossDown(b) {
+  b.state = 'dying'; b.dieT = 0;
+  S.bossKilled = true;
+  S.score += 100;
+  const H = view.H;
+  burst(b.x, b.y, b.col.body, 1.8, b.r * 1.5);
+  burst(b.x, b.y - H * 0.05, '#ffe066', 1.4, b.r * 0.9);
+  for (let i = 0; i < 70; i++) spawnConfetti(true);
+  S.flash = 1;
+  S.shake = 26 * view.k;
+  SFX.bossDown();
+  S.pops.push({ x: b.x, y: b.y - b.r, vy: -40 * view.k, text: '보스 잡았다! +100', color: '#ffe066', size: H * 0.072, life: 1.8, max: 1.8, pop: 1, outline: b.col.dark });
+}
+
+function missBall(x, y) {
+  SFX.miss();
+  S.rings.push({ x: x, y: y, r0: view.H * 0.01, r1: view.H * 0.06, life: 0.3, max: 0.3, color: 'rgba(255,255,255,.5)', w: 3 * view.k });
+}
+
+/* ══════════════════════════════════════════════════════════
+   10. 라운드 진행
+   ══════════════════════════════════════════════════════════ */
+function resetRoundState(source) {
+  S.source = source;
+  S.score = 0; S.caught = 0; S.bossKilled = false; S.bossSeen = false;
+  S.timeLeft = ROUND_SEC;
+  S.monsters.length = 0; S.balls.length = 0;
+  S.particles.length = 0; S.rings.length = 0; S.pops.length = 0; S.confetti.length = 0;
+  S.players.length = 0;
+  S.shake = 0; S.flash = 0; S.spawnTimer = 0.8; S.reload = 0;
+  S.boss = null; S.bossState = 'pending'; S.bossWarnT = 0; S.bossGapT = 0;
+  S.hintT = 3.2; S.freshT = 0;
+  S.aim.ready = false; S.aim.have = false;
+  motionReset();
+  DojangPeople.trackReset();
+  try { lockUi.release(true); } catch (e) { }
+}
+
+/* 시작 전: 카메라 준비 + 아이 잡기 대기 */
+function beginRound(source) {
+  resetRoundState(source);
+  elMenu.classList.add('hidden');
+  elResult.classList.add('hidden');
+  S.phase = 'wait';
+  S.waitT = 10;
+  if (source === 'demo') { startCountdown(); return; }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => { });
+  setStatus(source === 'motion'
+    ? '움직임 감지로 시작합니다. 카메라 앞 가운데에 서 주세요…'
+    : '아이를 잡는 중이에요. 카메라 앞에 서 주세요…');
+  updateModeBadge();
+}
+
+function startCountdown() {
+  S.phase = 'countdown';
+  S.cdT = 3.6;
+  S.cdShown = '';
+  S.timeLeft = ROUND_SEC;
+  setStatus('시작합니다! 몬스터를 향해 던져 보세요.');
+}
+function startPlaying() {
+  S.phase = 'playing';
+  S.timeLeft = ROUND_SEC;
+  S.lastWhole = 0;
+  SFX.start();
+}
+function endRound() {
+  S.phase = 'result';
+  S.timeLeft = 0;
+  SFX.end();
+  for (let i = 0; i < 120; i++) spawnConfetti(true);
+  const prevBest = readBest(ROUND_SEC);
+  const isNew = S.score > prevBest;
+  writeBest(ROUND_SEC, S.score);
+  document.getElementById('rScore').textContent = String(S.score);
+  document.getElementById('rCaught').textContent = String(S.caught);
+  document.getElementById('rBoss').textContent = S.bossKilled ? '잡았어요! 👑'
+    : (S.bossSeen ? '못 잡았어요' : '안 나왔어요');
+  document.getElementById('rBest').textContent = (isNew ? '새 기록! ' : '') + Math.max(prevBest, S.score) + '점';
+  document.getElementById('rTitle').textContent = S.bossKilled ? '보스까지 잡았다! 🏆'
+    : (S.score >= 120 ? '아주 잘했어요! 🎉' : '수고했어요! 👏');
+  elResult.classList.remove('hidden');
+  paintBest();
+}
+function spawnConfetti(instant) {
+  const k = view.H / 1080;
+  S.confetti.push({
+    x: rand(0, view.W),
+    y: instant ? rand(-view.H * 0.6, 0) : -20,
+    vx: rand(-60, 60) * k, vy: rand(120, 380) * k,
+    w: rand(8, 16) * k, h: rand(12, 26) * k,
+    rot: rand(0, TAU), vr: rand(-6, 6),
+    color: pick(['#ff5d73', '#2f9cff', '#12b886', '#a259ff', '#ffd93d', '#ff8a7a', '#6ee7c8'])
+  });
+}
+
+function updateBoss(dt) {
+  if (S.bossState === 'pending') {
+    if (S.timeLeft <= ROUND_SEC * 0.5) {
+      S.bossState = 'warn';
+      S.bossWarnT = 2.8;
+      SFX.bossWarn();
+    }
+    return;
+  }
+  if (S.bossState === 'warn') {
+    S.bossWarnT -= dt;
+    if (S.bossWarnT <= 1.45 && S.bossWarnT + dt > 1.45) SFX.bossWarn();
+    if (S.bossWarnT <= 0) spawnBoss();
+    return;
+  }
+  const b = S.boss;
+  if (!b) { if (S.bossGapT > 0) S.bossGapT -= dt; return; }
+  b.age += dt;
+  if (b.state === 'alive') {
+    b.timeLeft -= dt;
+    b.x = b.baseX + Math.sin(b.age * 1.25) * view.W * 0.028;
+    b.y = b.baseY + Math.sin(b.age * 2.1) * view.H * 0.02;
+    if (b.flash > 0) b.flash -= dt * 2.2;
+    if (b.timeLeft <= 0) {
+      b.state = 'flee'; b.fleeT = 0;
+      SFX.bossFlee();
+      S.bossState = 'done'; S.bossGapT = 1.4;
+    }
+  } else if (b.state === 'dying') {
+    b.dieT += dt;
+    if (b.dieT > 1.0) { S.boss = null; S.bossState = 'done'; S.bossGapT = 1.2; }
+  } else if (b.state === 'flee') {
+    b.fleeT += dt;
+    b.y -= dt * view.H * 0.55;
+    b.alpha = Math.max(0, 1 - b.fleeT / 1.0);
+    if (b.fleeT > 1.0) { S.boss = null; }
+  }
+  if (S.bossGapT > 0) S.bossGapT -= dt;
+}
+
+/* ══════════════════════════════════════════════════════════
+   11. 매 프레임 갱신
+   ══════════════════════════════════════════════════════════ */
+function update(dt, t) {
+  S.shake *= Math.pow(0.001, dt);
+  if (S.shake < 0.2) S.shake = 0;
+  S.flash *= Math.pow(0.0005, dt);
+  if (S.freshT > 0) S.freshT -= dt;
+
+  /* ── 시작 전: 아이 잡기 대기 ── */
+  if (S.phase === 'wait') {
+    if (S.source === 'pose') poseStep(t);
+    else if (S.source === 'motion') motionStep(t);
+    updateAim(dt);
+    updateEffects(dt);
+    const p = playerNow();
+    const live = p && !p.held && (now() - p.lastSeen < 500);
+    S.waitT -= dt;
+    if (live) startCountdown();
+    else if (S.waitT <= 0) {
+      /* 10초 동안 못 잡아도 시작한다 (첫 판부터 막히지 않게) */
+      setStatus('사람을 아직 못 잡았어요. 그래도 시작합니다 — 카메라 앞 가운데로 와 주세요.', true);
+      startCountdown();
+    }
+    updateModeBadge();
+    return;
+  }
+
+  if (S.phase === 'menu') { return; }
+
+  if (S.phase === 'countdown') {
+    if (S.source === 'pose') poseStep(t);
+    else if (S.source === 'motion') motionStep(t);
+    updateAim(dt);
+    S.cdT -= dt;
+    const label = S.cdT > 2.6 ? '3' : S.cdT > 1.6 ? '2' : S.cdT > 0.6 ? '1' : '시작!';
+    if (label !== S.cdShown) {
+      S.cdShown = label;
+      if (label === '시작!') SFX.beep(true); else SFX.beep(false);
+    }
+    if (S.cdT <= 0) startPlaying();
+    updateEffects(dt);
+    return;
+  }
+
+  if (S.phase === 'result') {
+    updateEffects(dt);
+    if (Math.random() < dt * 8) spawnConfetti(false);
+    for (let i = 0; i < S.confetti.length; i++) {
+      const c = S.confetti[i];
+      c.vy += 260 * (view.H / 1080) * dt;
+      c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt;
+    }
+    S.confetti = S.confetti.filter(c => c.y < view.H + 60);
+    return;
+  }
+
+  /* ── 플레이 중 ── */
+  S.timeLeft -= dt;
+  if (S.timeLeft <= 0) { S.timeLeft = 0; endRound(); return; }
+  const whole = Math.ceil(S.timeLeft);
+  if (whole !== S.lastWhole) {
+    S.lastWhole = whole;
+    if (whole <= 5 && whole > 0) SFX.tick();
+  }
+  if (S.hintT > 0) S.hintT -= dt;
+
+  if (S.source === 'pose') poseStep(t);
+  else if (S.source === 'motion') motionStep(t);
+  else if (S.source === 'demo') updateDemoPlayer(dt);
+
+  if (S.source === 'demo') {
+    if (S.pointer.active) { S.aim.x = S.pointer.x; S.aim.y = S.pointer.y; }
+    else { S.aim.x = view.W * 0.5; S.aim.y = view.H * 0.55; }
+    S.aim.ready = true; S.aim.have = true;
+  } else updateAim(dt);
+  if (S.reload > 0) S.reload = Math.max(0, S.reload - dt);
+
+  if (S.source === 'pose') detectThrow();
+  else if (S.source === 'motion') {
+    /* 덩어리 넓이가 갑자기 커지면 카메라 쪽으로 내지른 것 */
+    if (motion.areaVel > 0.55 * S.settings.throw) { motion.areaVel = 0; doThrow(); }
+  }
+
+  updateBoss(dt);
+
+  /* 몬스터 등장 (보스 예고·전투 중에는 쉰다) */
+  const bossBusy = (S.bossState === 'warn' || S.bossState === 'fight');
+  S.spawnTimer -= dt;
+  if (!bossBusy && S.bossGapT <= 0 && S.spawnTimer <= 0) {
+    const alive = S.monsters.filter(m => m.state === 'alive').length;
+    if (alive < 3) spawnMonster();
+    S.spawnTimer = rand(0.75, 1.35);
+  }
+
+  /* 몬스터 갱신 */
+  for (let i = S.monsters.length - 1; i >= 0; i--) {
+    const m = S.monsters[i];
+    m.age += dt;
+    if (m.state === 'alive') {
+      m.y = m.baseY + Math.sin(m.age * 2.3 + m.phase) * view.H * 0.012;
+      m.x = m.baseX + Math.sin(m.age * 1.1 + m.phase) * view.W * 0.006;
+      if (m.age > m.life) { m.state = 'flee'; m.fleeT = 0; }
+    } else if (m.state === 'flee') {
+      m.fleeT += dt;
+      m.y -= dt * view.H * 0.35;
+      if (m.fleeT > 0.55) S.monsters.splice(i, 1);
+    } else if (m.state === 'dying') {
+      m.dieT += dt;
+      if (m.dieT > 0.22) S.monsters.splice(i, 1);
+    }
+  }
+
+  /* 공 갱신 */
+  for (let i = S.balls.length - 1; i >= 0; i--) {
+    const b = S.balls[i];
+    b.t += dt;
+    const pr = clamp(b.t / b.dur, 0, 1);
+    if (b.target && b.target.state === 'alive') { b.tx = b.target.x; b.ty = b.target.y; }
+    const e = easeOutCubic(pr);
+    b.x = lerp(b.sx, b.tx, e);
+    b.y = lerp(b.sy, b.ty, e) - Math.sin(Math.PI * pr) * view.H * 0.02;
+    b.rr = lerp(b.r0, b.r1, pr);
+    b.rot += b.spin * dt;
+    if (pr >= 1) {
+      S.balls.splice(i, 1);
+      if (b.target && b.target.state === 'alive') hitMonster(b.target);
+      else missBall(b.tx, b.ty);
+    }
+  }
+
+  /* 손 재장전 쿨다운 */
+  if (S.players[0]) S.players[0].hands.forEach(h => { if (h.cool > 0) h.cool -= dt; });
+
+  updateEffects(dt);
+}
+
+function updateEffects(dt) {
+  const k = view.H / 1080;
+  for (let i = S.particles.length - 1; i >= 0; i--) {
+    const p = S.particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { S.particles.splice(i, 1); continue; }
+    p.vy += p.grav * dt;
+    p.vx *= Math.pow(0.35, dt);
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.rot += p.vr * dt;
+  }
+  for (let i = S.rings.length - 1; i >= 0; i--) {
+    const r = S.rings[i];
+    r.life -= dt;
+    if (r.life <= 0) S.rings.splice(i, 1);
+  }
+  for (let i = S.pops.length - 1; i >= 0; i--) {
+    const p = S.pops[i];
+    p.life -= dt;
+    p.y += p.vy * dt;
+    if (p.life <= 0) S.pops.splice(i, 1);
+  }
+  if (S.pointer.pulse) S.pointer.pulse *= Math.pow(0.001, dt);
+}
+
+function updateDemoPlayer(dt) {
+  const t = now();
+  if (!S.players[0]) {
+    const p = makePlayer();
+    p.cx = view.W * 0.5; p.cy = view.H * 0.58;
+    p.ankleY = view.H * 0.80; p.headY = view.H * 0.35;
+    S.players[0] = p;
+  }
+  const p = S.players[0];
+  p.lastSeen = t;
+  p.held = false;
+  p.bw = Math.max(view.W * 0.09, 90 * view.k);
+  p.cy = view.H * 0.58;
+  p.ankleY = view.H * 0.80;
+  p.headY = view.H * 0.34;
+  if (S.pointer.active) p.cx += (S.pointer.x - p.cx) * Math.min(1, dt * 12);
+}
+
+function burst(x, y, color, power, radius) {
+  power = clamp(power, 0.6, 1.8);
+  const k = view.H / 1080;
+  const R = radius || view.H * 0.15;
+  const n = 40 + Math.round(16 * power);
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, TAU), sp = rand(260, 1150) * power * k;
+    const d0 = R * Math.pow(Math.random(), 0.6) * 0.55;
+    S.particles.push({
+      x: x + Math.cos(a) * d0, y: y + Math.sin(a) * d0,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 160 * k,
+      life: rand(0.5, 1.1), max: 1.1,
+      size: rand(7, 21) * k,
+      color: pick([color, '#ffffff', '#ffd93d', '#ff8a7a', '#6ee7c8']),
+      type: Math.random() < 0.36 ? 'star' : 'dot',
+      rot: rand(0, TAU), vr: rand(-9, 9), grav: 1500 * k
+    });
+  }
+  S.rings.push({ x: x, y: y, r0: R * 0.35, r1: R * 2.5, life: 0.45, max: 0.45, color: '#ffffff', w: 20 * k });
+  S.rings.push({ x: x, y: y, r0: R * 0.25, r1: R * 1.75, life: 0.7, max: 0.7, color: color, w: 13 * k });
+  S.rings.push({ x: x, y: y, r0: R * 0.2, r1: R * 1.3, life: 0.32, max: 0.32, color: '#fffdf0', w: 4 * k, fill: true });
+  S.flash = Math.min(1, S.flash + 0.5);
+}
+
+/* ══════════════════════════════════════════════════════════
+   13. 메인 루프
+   ══════════════════════════════════════════════════════════ */
+let lastT = now();
+function loop(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000);
+  lastT = t;
+  try {
+    update(dt, t);
+    draw();
+  } catch (e) {
+    logError(e);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ══════════════════════════════════════════════════════════
+   14. 화면 요소 연결
+   ══════════════════════════════════════════════════════════ */
+const startBtn = document.getElementById('startBtn');
+const demoBtn = document.getElementById('demoBtn');
+const muteBtn = document.getElementById('muteBtn');
+const elSens = document.getElementById('sens');
+let badgeT = 0;
+
+function setStatus(msg, warn) {
+  elStatus.textContent = msg;
+  elStatus.classList.toggle('warn', !!warn);
+}
+
+function updateModeBadge() {
+  const m = document.getElementById('sensMode');
+  if (!m) return;
+  const t = now();
+  if (t - badgeT < 220) return;
+  badgeT = t;
+  let txt = '지금 방식: ';
+  if (S.source === 'demo') txt += '데모 (마우스·터치)';
+  else if (pose.state === 'ready') txt += 'AI 자세 인식 (MediaPipe · ' + (pose.kind === 'lite' ? '빠른 모드' : '정확 모드') + ')';
+  else if (pose.state === 'loading') txt += 'AI 자세 인식 준비 중…';
+  else if (pose.state === 'error') txt += '움직임 감지 (AI 모델을 못 불러왔어요)';
+  else txt += '아직 시작 전';
+  const p = S.players[0];
+  if (p) {
+    const ago = Math.round(now() - p.lastSeen);
+    const info = DojangPeople.trackInfo ? DojangPeople.trackInfo() : null;
+    txt += ' · ' + (p.held ? '놓침(버티는 중)' : '잡힘') + ' ' + ago + 'ms';
+    if (info && info.slots !== undefined) txt += ' · 칸 ' + info.slots;
+  } else if (S.phase === 'wait' || S.phase === 'playing') {
+    txt += ' · 사람 없음';
+  }
+  m.textContent = txt;
+}
+
+/* 시작하기 */
+startBtn.addEventListener('click', async () => {
+  if (S.phase !== 'menu') return;
+  audio();
+  tryFullscreen();
+  startBtn.disabled = true;
+  const old = startBtn.textContent;
+  startBtn.textContent = '준비 중…';
+
+  if (cam.state !== 'ready' || ((cam.want === 0.5) !== (cam.zoom === 0.5))) {
+    setStatus('카메라를 켜고 있어요…');
+    await initCamera({ zoom: cam.want });
+  }
+  if (cam.state !== 'ready') {
+    setStatus(cam.error || '카메라를 켤 수 없어요. 아래 "카메라 없이 해보기"로도 놀 수 있어요.', true);
+    startBtn.disabled = false;
+    startBtn.textContent = old;
+    return;
+  }
+
+  setStatus('자세 인식을 준비하고 있어요… (처음 한 번만 걸려요)');
+  const ok = await ensurePose(15000);
+  startBtn.disabled = false;
+  startBtn.textContent = old;
+  if (ok) {
+    setStatus('아이를 잡는 중이에요. 카메라 앞에 서 주세요…');
+    beginRound('pose');
+  } else {
+    setStatus('AI 자세 인식을 쓸 수 없어 움직임 감지로 시작해요. 카메라 앞 가운데에 서 주세요…', true);
+    beginRound('motion');
+  }
+});
+
+/* 카메라 없이 (데모) */
+demoBtn.addEventListener('click', () => {
+  audio();
+  tryFullscreen();
+  if (!pose.promise && pose.state === 'idle') poseInit().catch(() => { });
+  beginRound('demo');
+});
+
+/* 결과 → 다음 사람 / 메뉴 */
+function nextRound() {
+  audio();
+  let src = S.source;
+  if (src === 'pose' && pose.state !== 'ready') src = 'motion';
+  if (src === 'none' || src === 'demo') src = 'demo';
+  if (src !== 'demo' && cam.state !== 'ready') {
+    elResult.classList.add('hidden');
+    elMenu.classList.remove('hidden');
+    S.phase = 'menu';
+    setStatus('카메라가 꺼져 있어요. 화면에서 다시 연결해 주세요.', true);
+    return;
+  }
+  beginRound(src);
+}
+document.getElementById('nextBtn').addEventListener('click', nextRound);
+document.getElementById('homeBtn').addEventListener('click', () => {
+  try { lockUi.release(true); } catch (e) { }
+  elResult.classList.add('hidden');
+  elMenu.classList.remove('hidden');
+  S.phase = 'menu';
+  S.monsters.length = 0; S.balls.length = 0;
+  S.particles.length = 0; S.rings.length = 0; S.pops.length = 0; S.confetti.length = 0;
+  S.boss = null; S.bossState = 'none';
+  updateModeBadge();
+});
+
+/* 화각 1배 / 0.5배 */
+document.getElementById('zoomSeg').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const want = b.dataset.z === '05' ? 0.5 : 1;
+  audio();
+  if (phone.ready) {
+    setStatus('화각은 폰 화면의 1배 / 0.5배 단추로 바꿀 수 있어요.', true);
+    return;
+  }
+  if (S.phase !== 'menu') {
+    setStatus('놀이 중에는 화각을 바꿀 수 없어요. 메뉴로 나온 뒤 바꿔 주세요.', true);
+    return;
+  }
+  cam.want = want;
+  if (cam.state !== 'ready') { paintZoom(); return; }
+  if ((want === 0.5) === (cam.zoom === 0.5)) { paintZoom(); return; }
+  await initCamera({ zoom: want });
+});
+
+/* PC: 카메라가 여럿일 때 다음 카메라로 바꾸기 */
+const camSwitchBtn = document.getElementById('camSwitchBtn');
+if (camSwitchBtn) {
+  camSwitchBtn.addEventListener('click', async () => {
+    if (S.phase !== 'menu') return;
+    if (phone.ready) return;
+    if (!camDevs.length) return;
+    let idx = -1;
+    for (let i = 0; i < camDevs.length; i++) {
+      if (camDevs[i].deviceId && camDevs[i].deviceId === cam.deviceId) { idx = i; break; }
+    }
+    const next = camDevs[(idx + 1) % camDevs.length];
+    if (!next || !next.deviceId) return;
+    camSwitchBtn.disabled = true;
+    setStatus('카메라를 바꾸는 중이에요…');
+    await initCamera({ zoom: cam.want, deviceId: next.deviceId });
+    camSwitchBtn.disabled = false;
+  });
+}
+
+/* 소리 */
+function toggleMute() {
+  S.muted = !S.muted;
+  muteBtn.textContent = S.muted ? '🔇' : '🔊';
+  muteBtn.title = S.muted ? '소리 켜기 (M)' : '소리 끄기 (M)';
+  if (AC) master.gain.value = S.muted ? 0 : 0.9;
+}
+muteBtn.addEventListener('click', () => { audio(); toggleMute(); });
+
+/* 감지 설정 패널 (S 키) */
+function toggleSens(force) {
+  const show = force === undefined ? elSens.classList.contains('hidden') : force;
+  elSens.classList.toggle('hidden', !show);
+  updateModeBadge();
+}
+const bindRange = (id, valId, key, fmt, after) => {
+  const inp = document.getElementById(id);
+  const val = document.getElementById(valId);
+  if (!inp) return;
+  const upd = () => {
+    S.settings[key] = parseFloat(inp.value);
+    if (val) val.textContent = (fmt || (v => v.toFixed(2)))(S.settings[key]);
+    if (after) after();
+  };
+  inp.addEventListener('input', upd);
+  upd();
+  return upd;
+};
+bindRange('sThrow', 'vThrow', 'throw');
+bindRange('sHit', 'vHit', 'hit');
+bindRange('sReload', 'vReload', 'reload');
+bindRange('sRecog', 'vRecog', 'recog', v => v.toFixed(2), applyRecog);
+
+/* 클릭·터치 (데모: 그 자리로 걸어가서 던진다) */
+function canvasPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (view.W / r.width), y: (e.clientY - r.top) * (view.H / r.height) };
+}
+canvas.addEventListener('pointerdown', e => {
+  if (S.phase !== 'playing') return;
+  const p = canvasPos(e);
+  S.pointer.x = p.x; S.pointer.y = p.y; S.pointer.active = true;
+  if (S.source !== 'demo') return;
+  audio();
+  S.aim.x = p.x; S.aim.y = p.y; S.aim.ready = true; S.aim.have = true;
+  if (!S.players[0]) S.players[0] = makePlayer();
+  const pl = S.players[0];
+  pl.cx = p.x; pl.lastSeen = now(); pl.held = false;
+  doThrow();
+});
+canvas.addEventListener('pointermove', e => {
+  if (S.source !== 'demo') return;
+  const p = canvasPos(e);
+  S.pointer.x = p.x; S.pointer.y = p.y; S.pointer.active = true;
+});
+
+/* 키보드 */
+window.addEventListener('keydown', e => {
+  const key = e.key.toLowerCase();
+  if (key === 'm') { audio(); toggleMute(); }
+  else if (key === 's') { toggleSens(); }
+  else if (key === 'f') { tryFullscreen(); }
+  else if (key === 'escape') { toggleSens(false); }
+  else if (key === ' ' || key === 'enter') {
+    if (S.phase === 'menu') { e.preventDefault(); startBtn.click(); }
+    else if (S.phase === 'result') { e.preventDefault(); nextRound(); }
+  }
+});
+
+function tryFullscreen() {
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => { });
+    }
+  } catch (e) { }
+}
+
+/* ══════════════════════════════════════════════════════════
+   15. 오류 기록 (한국어 안내)
+   ══════════════════════════════════════════════════════════ */
+window.__throwErrors = [];
+function logError(e) {
+  const msg = (e && (e.message || e.reason || e)) + '';
+  window.__throwErrors.push(String(msg));
+  if (window.__throwErrors.length > 30) window.__throwErrors.shift();
+  console.error('[몬스터 공 던지기]', e);
+}
+window.addEventListener('error', ev => logError(ev.error || ev.message));
+window.addEventListener('unhandledrejection', ev => logError(ev.reason));
+
+/* ══════════════════════════════════════════════════════════
+   16. 시작
+   ══════════════════════════════════════════════════════════ */
+resize();
+
+/* 한 명 모드 고정 + 관대한 인식 기준 (다른 놀이는 건드리지 않는다) */
+try { DojangPeople.setSolo(true); } catch (e) { }
+applyRecog();
+
+(async () => {
+  const ok = await initCamera({ zoom: cam.want });
+  if (!ok && cam.state === 'error') {
+    setStatus(cam.error + ' "카메라 없이 해보기"로 먼저 연습할 수 있어요.', true);
+  }
+  paintZoom();
+})();
+/* MediaPipe 모델 미리 내려받기 (첫 판이 빨리 시작되게) */
+if (!navigator.onLine) {
+  pose.state = 'error';
+  updateModeBadge();
+} else {
+  poseInit().catch(() => { });
+}
+updateModeBadge();
+paintBest();
+
+requestAnimationFrame(loop);
+
+/* 디버그용 (화면에는 안 보여요) */
+window.THROW_DEBUG = {
+  S,
+  state() {
+    return {
+      phase: S.phase, source: S.source, score: S.score, caught: S.caught,
+      boss: S.bossState, bossHp: S.boss ? S.boss.hp : null, bossKilled: S.bossKilled,
+      timeLeft: Math.round(S.timeLeft * 10) / 10, round: ROUND_SEC,
+      players: S.players.length,
+      p: S.players[0] ? {
+        cx: Math.round(S.players[0].cx), ankleY: Math.round(S.players[0].ankleY),
+        bw: Math.round(S.players[0].bw), held: !!S.players[0].held,
+        seen: Math.round(now() - S.players[0].lastSeen)
+      } : null,
+      aim: { x: Math.round(S.aim.x), y: Math.round(S.aim.y), have: !!S.aim.have },
+      monsters: S.monsters.map(m => ({ x: Math.round(m.x), y: Math.round(m.y), r: Math.round(m.r), st: m.state })),
+      reload: Math.round(S.reload * 100) / 100,
+      pose: pose.state, cam: cam.state, track: (DojangPeople.trackInfo ? DojangPeople.trackInfo() : null),
+      errors: window.__throwErrors.slice()
+    };
+  },
+  start(src) { beginRound(src || 'demo'); },
+  end() { endRound(); },
+  tap(x, y) {
+    S.pointer.x = x; S.pointer.y = y; S.pointer.active = true;
+    S.aim.x = x; S.aim.y = y; S.aim.ready = true;
+    if (!S.players[0]) S.players[0] = makePlayer();
+    S.players[0].cx = x; S.players[0].lastSeen = now(); S.players[0].held = false;
+    return doThrow();
+  },
+  throwAt(x) {
+    S.aim.x = x; S.aim.y = view.H * 0.45; S.aim.ready = true;
+    if (!S.players[0]) S.players[0] = makePlayer();
+    S.players[0].cx = x; S.players[0].lastSeen = now(); S.players[0].held = false;
+    return doThrow();
+  },
+  addMonster(x, y, r) {
+    const m = { id: ++monSeq, x: x === undefined ? view.W * 0.3 : x, y: y === undefined ? view.H * 0.45 : y,
+      baseX: x === undefined ? view.W * 0.3 : x, baseY: y === undefined ? view.H * 0.45 : y,
+      r: r || view.H * 0.07, col: PALETTE[0],
+      age: 0, phase: 0, life: 99, state: 'alive', dieT: 0, fleeT: 0, flash: 0, isBoss: false };
+    S.monsters.push(m);
+    return m;
+  },
+  spawnBoss,
+  setTime(t) { S.timeLeft = t; S.lastWhole = Math.ceil(t); },
+  setRound(sec) { applyRoundSec(sec); },
+  bossNow() { if (!S.boss) spawnBoss(); return S.boss; },
+  pick(x, y) { return pickTarget(x === undefined ? S.aim.x : x, y === undefined ? S.aim.y : y); },
+  view, toScreen, poseInit, applyRecog
+};
+})();
+</script>
+<script>
+/* 메뉴 화면(index.html)의 영구 카메라 셸 안에서 열렸으면, 페이지를 옮기지 않고
+   부모에게 "메뉴로 돌아가기"만 알린다. (카메라 연결이 끊기지 않는다) */
+(function () {
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var a = (t && t.closest) ? t.closest('a[href$="index.html"], #homeBtn') : null;
+    if (!a) return;
+    var p = window.parent;
+    if (p && p !== window && typeof p.__DOJANG_CLOSE_GAME__ === 'function') {
+      e.preventDefault();
+      e.stopPropagation();
+      p.__DOJANG_CLOSE_GAME__();
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>
