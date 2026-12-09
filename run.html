@@ -421,11 +421,12 @@ function sfx(kind){
 
 /* ================= 상태 ================= */
 var DIFF = {
-  easy:   { travel: 2.0, gap: 2.1 },
-  normal: { travel: 1.55, gap: 1.65 },
-  hard:   { travel: 1.25, gap: 1.35 }
+  easy:   { travel: 2.6, gap: 2.4 },
+  normal: { travel: 2.0, gap: 1.95 },
+  hard:   { travel: 1.6, gap: 1.55 }
 };
-var BUF = 4;           /* 최근 몇 번의 자세 값을 평균해 튀는 값을 막는다 */
+var JUDGE_WIN = 0.55;  /* 점프·숙임을 한 뒤 이 시간 안에 레이저가 닿으면 피한 것으로 본다 */
+var BUF = 3;           /* 최근 몇 번의 자세 값을 평균해 튀는 값을 막는다 */
 var MAXP = 5;
 var HIT_Z = 0.93;
 
@@ -614,8 +615,8 @@ function poseVis(p){ return !!p && (p.visibility === undefined || p.visibility >
 function thresh(){
   var s = G.sens;                       /* 1 ~ 10 */
   return {
-    jump: clamp(0.115 - 0.009 * s, 0.02, 0.2),
-    crouch: clamp(0.100 - 0.009 * s, 0.02, 0.2)
+    jump: clamp(0.090 - 0.0070 * s, 0.018, 0.16),
+    crouch: clamp(0.082 - 0.0070 * s, 0.018, 0.16)
   };
 }
 
@@ -1061,8 +1062,8 @@ function judgeLaser(l){
   /* 놓친(예측 유지) 프레임은 판정에 쓰지 않는다 — 아웃시키지 않고 기다린다 */
   if(!p.demo && p.held) return;
   var ok = (l.kind === 'low')
-    ? (p.state === 'jump' || (G.elapsed - p.jumpSeen) < 0.3)
-    : (p.state === 'crouch' || (G.elapsed - p.crouchSeen) < 0.3);
+    ? (p.state === 'jump' || (G.elapsed - p.jumpSeen) < JUDGE_WIN)
+    : (p.state === 'crouch' || (G.elapsed - p.crouchSeen) < JUDGE_WIN);
   if(ok) dodgeFor(p);
   else hitPlayer(p);
 }
