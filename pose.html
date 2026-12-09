@@ -586,6 +586,11 @@ function poseStateText(){
 }
 function poseInit(){
   if(pose.promise) return pose.promise;
+  /* 포즈 게임은 옆모습(뒤차기 등)도 해야 해서, 먼 쪽 어깨가 가려져도 사람으로 인정한다 */
+  if(window.DojangPeople && DojangPeople.CONFIG){
+    DojangPeople.CONFIG.minFarShoulderVis = 0.12;
+    DojangPeople.CONFIG.minAvgVis = 0.40;
+  }
   pose.state = 'loading';
   pose.promise = DojangPeople.load().then(function(r){
     pose.lm = r.lm; pose.kind = r.kind; pose.state = 'ready'; pose.promise = null; pose.fails = 0;
@@ -999,8 +1004,25 @@ function applyPoses(people){
       if(dd < bd){ bd = dd; bi = k; }
     }
     if(bi < 0) continue;
-    /* 인원 고정 중: 크기·모습 지문이 맞지 않으면 그 사람의 자리를 넘겨주지 않는다 */
-    if(!lockUi.match(p, dets[bi].box)) continue;
+    /* 인원 고정 중: 크기·모습 지문이 맞지 않으면 그 사람의 자리를 넘겨주지 않는다.
+       다만 옆으로 돌아 지문이 흘트려진 경우는 자리(위치)만 따라가게 하고 새 번호를 만들지 않는다. */
+    if(!lockUi.match(p, dets[bi].box)){
+      var dnear = dets[bi].box;
+      var sameSpot = bd < 0.18;          /* 거의 같은 자리면 같은 사람으로 보고 자세도 받아들인다 */
+      var ka = sameSpot ? 0.6 : 0.25;
+      p.x += (dnear.x - p.x) * ka; p.y += (dnear.y - p.y) * ka;
+      p.w += (dnear.w - p.w) * ka; p.h += (dnear.h - p.h) * ka;
+      p.cx = p.x + p.w / 2; p.cy = p.y + p.h / 2;
+      p.ttl = 0.6;
+      if(sameSpot){
+        p.lm = dets[bi].lm; p.sawT = 0; p.held = !!dnear.held;
+        if(!p.held) addSample(p);
+      } else {
+        p.held = true;
+      }
+      used[bi] = true;
+      continue;
+    }
     used[bi] = true;
     var d = dets[bi].box;
     var a = 0.75;
@@ -1028,6 +1050,22 @@ function applyPoses(people){
       }
     }
     if(countActive() >= MAXP) continue;
+    /* 같은 사람이 옆으로 돌면서 지문이 바뀌었는데 새 번호(3번·4번)로 생기는 것을 막는다:
+       이미 있는 사람과 위치가 거의 겹치면 새 사람으로 추가하지 않고 위치만 맞춘다. */
+    var dup = null, dupD = 9;
+    for(k = 0; k < G.players.length; k++){
+      var q = G.players[k];
+      if(q.demo || q.ttl <= 0) continue;
+      var dc = Math.sqrt(Math.pow(dets[i].box.cx - q.cx, 2) + Math.pow((dets[i].box.cy - q.cy) * 1.2, 2));
+      var lim = 0.55 * Math.max(q.h, dets[i].box.h);
+      if(dc < lim && dc < dupD){ dupD = dc; dup = q; }
+    }
+    if(dup){
+      used[i] = true;
+      dup.ttl = 0.6; dup.lm = dets[i].lm; dup.sawT = 0; dup.held = !!dets[i].box.held;
+      if(!dup.held) addSample(dup);
+      continue;
+    }
     if(!lockUi.canAdd(dets[i].box)) continue;   /* 인원 고정 중 → 새 사람은 잡지 않는다 */
     var np = newPlayer(dets[i].box);
     np.lm = dets[i].lm;

@@ -560,7 +560,7 @@ function targetRadius(){
 }
 function readyFactor(){
   var k = G.foulCfg;                       /* 1~10 */
-  return 1.35 + 0.13 * k;                  /* 기본 5 → 2.0배 */
+  return 1.10 + 0.06 * k;                  /* 기본 5 → 1.4배 (예전 2.0배는 손이 옆에 있어도 걸렸다) */
 }
 function touchDepth(lm, tg){
   if(!lm) return 0;
@@ -581,11 +581,12 @@ function inReady(lm, tg){
     var dy = (pts[i].y - tg.y) * CH;
     if(Math.sqrt(dx * dx + dy * dy) < rr) return true;
   }
-  /* 높이 차는 발(킥)도 반칙 */
-  if(lm[27] && lm[28] && lm[23] && lm[24]){
+  /* 높이 차는 발(킥)도 반칙 — 발목·엉덩이가 제대로 잡혔을 때만 본다 */
+  if(lm[27] && lm[28] && lm[23] && lm[24] &&
+     poseVis(lm[27]) && poseVis(lm[28]) && poseVis(lm[23]) && poseVis(lm[24])){
     var footY = Math.max(toNormPoint(lm[27]).y, toNormPoint(lm[28]).y);
     var hipY = (toNormPoint(lm[23]).y + toNormPoint(lm[24]).y) / 2;
-    if(footY < hipY - 0.03) return true;
+    if(footY < hipY - 0.07) return true;
   }
   return false;
 }
@@ -707,6 +708,7 @@ function enterWait(){
   G.phaseT = 0;
   G.waitDur = rand(2.0, 5.0);
   G.settle = 0;
+  foulHold.blue = 0; foulHold.red = 0;
   G.roundSub = '아직이에요…';
 }
 
@@ -921,12 +923,18 @@ function step(dt){
   if(G.flash > 0) G.flash = Math.max(0, G.flash - dt * 2.2);
 }
 
-/* 신호 전 반칙 검사 */
+/* 신호 전 반칙 검사 — 한두 프레임 튄 것은 넘기고, 잠깐 계속 들어와 있을 때만 반칙 */
+var foulHold = { blue: 0, red: 0 };
 function checkFoul(){
   if(G.settle < 0.45) return;           /* 자리 잡는 동안은 봐 준다 */
   var P = G.players;
-  if(P.blue && P.blue.ttl > 0 && inReady(P.blue.lm, G.targets.blue)){ doFoul('blue'); return; }
-  if(P.red && P.red.ttl > 0 && inReady(P.red.lm, G.targets.red)){ doFoul('red'); return; }
+  var sides = ['blue', 'red'], HOLD = 0.22;
+  for(var i = 0; i < sides.length; i++){
+    var s = sides[i], p = P[s];
+    var hit = !!(p && p.ttl > 0 && !p.held && inReady(p.lm, G.targets[s]));
+    foulHold[s] = hit ? (foulHold[s] || 0) + 0.033 : 0;
+    if(foulHold[s] >= HOLD){ foulHold[s] = 0; doFoul(s); return; }
+  }
 }
 
 /* 신호 후 먼저 닿은 쪽 */
