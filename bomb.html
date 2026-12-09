@@ -1391,11 +1391,30 @@ function toMenu(){
   cvs.classList.remove('demo');
 }
 
+/* 폭탄이 떨어지는 자리: 가만히 서서 점수를 쌓지 못하도록 사람 쪽으로 더 자주 겨냥한다.
+   AIM.p = 겨냥하는 비율, AIM.spread = 겨냥할 때 사람 중심에서 좌우로 흩어지는 폭(화면 비율) */
+var AIM = { p: 0.68, spread: 0.075 };
+
+function liveTargets(){
+  var out = [];
+  for(var i = 0; i < G.tracks.length; i++){
+    var t = G.tracks[i];
+    if(t.ttl > 0.1 && !t.held) out.push(t);
+  }
+  return out;
+}
+
 function spawnBomb(ramp){
   var d = DIFF[G.diff];
   var r = d.r * rand(0.85, 1.15);
+  var nx = rand(0.07, 0.93);                 /* 기본은 화면 전체에 고르게 */
+  var live = liveTargets();
+  if(live.length && Math.random() < AIM.p){
+    var t = live[Math.floor(Math.random() * live.length)];
+    nx = clamp(t.cx + rand(-AIM.spread, AIM.spread), 0.06, 0.94);
+  }
   G.bombs.push({
-    x: rand(0.07, 0.93) * CW,
+    x: nx * CW,
     y: -r - 10,
     r: r,
     vy: d.fall * (1 + 0.45 * ramp) * rand(0.9, 1.12),
