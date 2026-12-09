@@ -1334,7 +1334,7 @@ function spawnMonster() {
     if (sep < W * 0.16) continue;
     /* 아이가 서 있는 자리에서 너무 가까우면 '걸어가는 재미'가 없다 */
     const near = p ? Math.abs(p.cx - x) : W * 0.4;
-    if (near < W * 0.11) continue;
+    if (near < W * 0.13) continue;
     const sc = Math.min(sep, W * 0.5) + Math.min(near, W * 0.45) * 0.5;
     if (sc > bestScore) { bestScore = sc; bestX = x; }
   }
@@ -1402,7 +1402,7 @@ function updateAim(dt) {
 
 function bandXOf(m) {
   const W = view.W;
-  const base = m.isBoss ? Math.max(m.r * 1.05, W * 0.10) : Math.max(m.r * 1.15, W * 0.075);
+  const base = m.isBoss ? Math.max(m.r * 1.25, W * 0.11) : Math.max(m.r * 1.40, W * 0.085);
   return base * S.settings.hit;
 }
 
