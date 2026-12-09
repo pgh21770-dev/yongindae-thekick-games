@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://0.peerjs.com" crossorigin>
+<link rel="dns-prefetch" href="//0.peerjs.com">
+<link rel="preload" href="lib/peerjs.min.js" as="script">
+<title>도장 폰 카메라 · 용인대더킥</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%; margin: 0; overflow: hidden;
+    background: #0b0f19; color: #fff;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  #pv {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; background: #0b0f19; transform: translateZ(0);
+  }
+  .shade {
+    position: fixed; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(6,10,20,.55) 0%, rgba(6,10,20,0) 22%, rgba(6,10,20,0) 62%, rgba(6,10,20,.55) 100%);
+  }
+  /* ── 위쪽 상태 줄 ── */
+  #top {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 0;
+    display: flex; align-items: center; gap: 8px; z-index: 5;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: clamp(12px, 3.4vw, 16px); font-weight: 700;
+    padding: .38em .8em; border-radius: 999px;
+    background: rgba(10,16,30,.62); color: #dfe8f8;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .dot { width: .7em; height: .7em; border-radius: 50%; background: #ffb020; flex: none; }
+  .dot.ok { background: #34d399; box-shadow: 0 0 0 .25em rgba(52,211,153,.25); }
+  .dot.bad { background: #ff6b6b; }
+  .dot.wait { animation: blink 1.1s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .28; } }
+
+  /* ── 가운데 큰 안내 ── */
+  #status {
+    position: fixed; left: 0; right: 0; top: 26%;
+    padding: 0 18px; z-index: 4; text-align: center; pointer-events: none;
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  #big {
+    display: inline-block; margin: 0 auto;
+    font-size: clamp(21px, 6.2vw, 40px); font-weight: 800; line-height: 1.28;
+    letter-spacing: -.01em;
+    padding: .55em .8em; border-radius: 22px;
+    background: rgba(10,16,30,.72);
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  #big.ok { background: rgba(14,90,66,.86); }
+  #big.bad { background: rgba(120,22,32,.88); }
+  #big.warn { background: rgba(120,72,10,.88); }
+  #sub {
+    margin: 12px auto 0; max-width: 30em;
+    font-size: clamp(13px, 3.7vw, 18px); line-height: 1.5; color: #e6edfa;
+    text-shadow: 0 2px 8px rgba(0,0,0,.7);
+  }
+  #status.calm { opacity: .0; }
+  #status.calm #big { transform: scale(.9); }
+
+  /* ── 아래쪽 단추 ── */
+  #tools {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom) + 4px);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    flex-wrap: wrap; z-index: 6;
+  }
+  #tools button {
+    font-family: inherit; font-size: clamp(14px, 3.9vw, 19px); font-weight: 700;
+    color: #fff; background: rgba(12,20,36,.72);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 999px; padding: .62em 1.05em;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    cursor: pointer; min-height: 44px;
+  }
+  #tools button:active { transform: translateY(2px); }
+  #tools .seg { display: flex; gap: 0; background: rgba(12,20,36,.72); border-radius: 999px; padding: 4px; border: 1px solid rgba(255,255,255,.22); }
+  #tools .seg button { border: 0; background: transparent; padding: .5em 1em; min-height: 40px; }
+  #tools .seg button.on { background: #ffd93d; color: #5a4400; }
+  #tools .seg button.half-off { opacity: .45; }
+  #retry { background: rgba(214,56,68,.86); border-color: rgba(255,255,255,.3); }
+
+  /* ── 방 번호 입력 (QR 없이 들어왔을 때) ── */
+  #enter {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(8,12,22,.92);
+  }
+  #enter.hidden { display: none; }
+  #enter .box {
+    width: 100%; max-width: 420px; text-align: center;
+    background: #141c2e; border: 1px solid rgba(255,255,255,.12);
+    border-radius: 26px; padding: 26px 22px 22px;
+  }
+  #enter h1 { font-size: clamp(19px, 5.4vw, 26px); margin: 0 0 8px; }
+  #enter p { margin: 0 0 18px; font-size: clamp(13px, 3.6vw, 16px); line-height: 1.55; color: #a9b8d4; }
+  #roomInput {
+    width: 100%; font-family: inherit; font-size: clamp(30px, 10vw, 44px); font-weight: 800;
+    text-align: center; letter-spacing: .18em; color: #fff;
+    background: #0b1020; border: 2px solid #3d5a8a; border-radius: 18px;
+    padding: .3em .2em .26em .38em; outline: none;
+  }
+  #roomGo {
+    margin-top: 14px; width: 100%;
+    font-family: inherit; font-size: clamp(16px, 4.4vw, 20px); font-weight: 800;
+    color: #5a4400; background: #ffd93d; border: 0; border-radius: 16px;
+    padding: .8em 1em; box-shadow: 0 6px 0 #d9ae14; cursor: pointer;
+  }
+  #roomGo:active { transform: translateY(3px); box-shadow: 0 3px 0 #d9ae14; }
+  #enter .tiny { margin: 14px 0 0; font-size: 12px; color: #7d8bab; line-height: 1.5; }
+</style>
+</head>
+<body>
+<video id="pv" autoplay muted playsinline></video>
+<div class="shade"></div>
+
+<div id="top">
+  <span class="chip"><span id="dot" class="dot wait"></span><span id="connText">연결 중</span></span>
+  <span class="chip" id="roomChip">방 ----</span>
+  <span class="chip" id="lightChip" style="display:none">🌙 화면 어두움</span>
+  <span class="chip" id="resChip" style="display:none">—</span>
+</div>
+
+<div id="status">
+  <div id="big">연결 중…</div>
+  <div id="sub">도장 컴퓨터를 찾고 있어요</div>
+</div>
+
+<div id="tools">
+  <div class="seg">
+    <button id="z1" class="on">1배</button>
+    <button id="z05">0.5배</button>
+  </div>
+  <button id="switchCam">카메라 바꾸기</button>
+  <button id="torchBtn" style="display:none">🔦 카메라 불빛</button>
+  <button id="retry">다시 연결</button>
+</div>
+
+<div id="enter" class="hidden">
+  <div class="box">
+    <h1>도장 컴퓨터 번호</h1>
+    <p>컴퓨터 화면에 나온 <b>4자리 번호</b>를 넣어 주세요.</p>
+    <input id="roomInput" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0000">
+    <button id="roomGo">연결하기</button>
+    <p class="tiny">보통은 컴퓨터 화면의 QR을 폰 카메라로 찍으면 자동으로 열립니다.<br>화면이 꺼지지 않게 폰을 충전기에 꽂아 두세요.</p>
+  </div>
+</div>
+
+<script src="lib/peerjs.min.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* ============================================================
+   도장 PC(게임 화면)로 폰 카메라 영상을 보내는 페이지
+   - 컴퓨터 쪽 bomb.html / kick.html 의 "폰 카메라 QR 연결"으로 들어온다.
+   - PeerJS(WebRTC) 로 영상만 주고받는다. 앱 설치 없음.
+   ============================================================ */
+
+var ICE = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ],
+  iceCandidatePoolSize: 2,
+  bundlePolicy: 'max-bundle',
+  rtcpMuxPolicy: 'require'
+};
+
+var qs = new URLSearchParams(location.search);
+var room = cleanRoom(qs.get('room') || qs.get('r') || '');
+
+var pv = document.getElementById('pv');
+var elBig = document.getElementById('big');
+var elSub = document.getElementById('sub');
+var elStatus = document.getElementById('status');
+var elDot = document.getElementById('dot');
+var elConn = document.getElementById('connText');
+var elRoom = document.getElementById('roomChip');
+var elEnter = document.getElementById('enter');
+var elInput = document.getElementById('roomInput');
+var elLight = document.getElementById('lightChip');
+
+var peer = null, dconn = null, call = null, stream = null;
+var wakeLock = null, retryT = null, joinT = null, watchT = null;
+var joinTries = 0, state = 'idle', verified = false, lastErr = '';
+var netTries = 0, netT = null;
+var tStart = Date.now(), tLinked = 0;
+
+function cleanRoom(v) { return String(v || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase().slice(0, 6); }
+
+/* ---------- 화면 표시 ---------- */
+function setState(kind, big, sub, dotKind) {
+  state = kind;
+  elBig.textContent = big;
+  elBig.className = kind === 'ok' ? 'ok' : (kind === 'bad' ? 'bad' : (kind === 'warn' ? 'warn' : ''));
+  elSub.textContent = sub || '';
+  elSub.style.display = sub ? '' : 'none';
+  elDot.className = 'dot ' + (dotKind || (kind === 'ok' ? 'ok' : (kind === 'bad' ? 'bad' : 'wait')));
+  elConn.textContent = kind === 'ok' ? '연결됨' : (kind === 'bad' ? '문제 있음' : (kind === 'warn' ? '확인 필요' : '연결 중'));
+  elStatus.classList.remove('calm');
+  if (kind === 'ok' && verified) {
+    clearTimeout(setState.t);
+    setState.t = setTimeout(function () { elStatus.classList.add('calm'); }, 5000);
+  }
+}
+
+/* ---------- 화면 꺼짐 방지 ---------- */
+async function keepAwake() {
+  try {
+    if (!('wakeLock' in navigator) || !navigator.wakeLock) return;
+    if (wakeLock) return;
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', function () { wakeLock = null; });
+  } catch (e) { /* 구형 iOS 등은 그냥 무시 */ }
+}
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible') keepAwake();
+});
+
+/* ---------- 카메라 ---------- */
+/* 메뉴 셸에서 카메라는 한 번만 연결해 계속 쓰므로, 시작이 1초 느린 대신 해상도를 올린다.
+   1280×720 을 1순위로 잡고, 카메라가 뜨는 데 2초가 넘으면 자동으로 960×540 으로 내린다.
+   (ROI 확대 재탐지를 쓰면 원본 해상도가 그대로 인식 정확도가 된다) */
+var CAM_LEVELS = [
+  { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+  { width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30 } },
+  { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
+  {}
+];
+var FRONT_RE = /(front|전면|앞면|前面|フロント|사용자)/i;
+var ULTRA_RE = /(ultra|울트라|광각|초광각|超広角|超广角|0\.5)/i;
+
+function camErrText(e) {
+  var n = (e && e.name) || '';
+  if (n === 'NotAllowedError' || n === 'SecurityError')
+    return '폰에서 카메라 사용을 허용해 주세요. 주소창 옆 아이콘에서 "허용"을 누르고 다시 연결해 주세요.';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError')
+    return '폰 카메라를 찾지 못했어요. 다른 앱에서 카메라를 쓰고 있지 않은지 확인해 주세요.';
+  if (n === 'NotReadableError')
+    return '다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 연결해 주세요.';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    return '이 브라우저에서는 카메라를 켤 수 없어요. 사파리나 크롬으로 열어 주세요.';
+  return '카메라를 켜지 못했어요. (오류 ' + (n || '알 수 없음') + ')';
+}
+
+function waitFrames(ms) {
+  if (pv.videoWidth > 0 && pv.readyState >= 2) return Promise.resolve(true);
+  return new Promise(function (res) {
+    var done = false, to = null;
+    var evs = ['loadeddata', 'canplay', 'playing', 'timeupdate', 'resize'];
+    function fin(ok) {
+      if (done) return; done = true;
+      if (to) clearTimeout(to);
+      evs.forEach(function (ev) { pv.removeEventListener(ev, check); });
+      res(ok);
+    }
+    function check() { if (pv.videoWidth > 0 && pv.readyState >= 2) fin(true); }
+    evs.forEach(function (ev) { pv.addEventListener(ev, check); });
+    to = setTimeout(function () { fin(pv.videoWidth > 0); }, ms || 2500);
+    check();
+  });
+}
+
+/* ---------- 저조도(빔 프로젝터 때문에 어두운 도장) ----------
+   폰 화면 밝기와는 상관없이, 카메라 자체 설정을 어두운 곳에 맞춘다.
+   - 자동 노출·자동 화이트밸런스가 꺼져 있으면 어두운 장면에서 더 어두워진다 → 켠다
+   - 노출 보정(exposureCompensation)을 지원하면 +1.0~+1.5 EV 올린다(저조도 모드, 기본 켜짐)
+   - 토치를 지원하면 "🔦 카메라 불빛" 버튼을 보여 준다(기본 꺼짐)
+   - 밝기(brightness)·대비(contrast)를 조절할 수 있는 기기(주로 안드로이드 크롬)만 값을 올린다
+   아이폰 사파리는 brightness/contrast 를 지원하지 않아 이 부분은 자동 노출에 맡기고,
+   PC 쪽 저조도 보정(DojangPeople)이 나머지를 맡는다. */
+var camCaps = {};
+var camReport = { w: 0, h: 0, exposure: null, expMax: null, torch: false, torchOn: false, openMs: 0, level: 0, downgraded: false, autoExp: true };
+var wantEV = 1.2;                      /* 저조도 모드 목표 노출(+1.0~+1.5 범위) */
+
+function expMaxOf() {
+  var e = camCaps && camCaps.exposureCompensation;
+  return (e && typeof e.max === 'number') ? e : null;
+}
+
+async function applyExposure(ev) {
+  try {
+    var t = stream && stream.getVideoTracks()[0];
+    if (!t) return false;
+    var e = expMaxOf();
+    if (!e) return false;
+    var v = Math.min(e.max, Math.max(e.min === undefined ? 0 : e.min, ev));
+    if (e.step) v = Math.round(v / e.step) * e.step;
+    await t.applyConstraints({ advanced: [{ exposureCompensation: v }] });
+    camReport.exposure = v;
+    return true;
+  } catch (err) { return false; }
+}
+
+async function setTorch(on) {
+  try {
+    var t = stream && stream.getVideoTracks()[0];
+    if (!t || !camCaps.torch) return false;
+    await t.applyConstraints({ advanced: [{ torch: !!on }] });
+    camReport.torchOn = !!on;
+    var b = document.getElementById('torchBtn');
+    if (b) b.classList.toggle('on', camReport.torchOn);
+    paintRes();
+    return true;
+  } catch (err) { return false; }
+}
+
+async function tuneLowLight(st) {
+  var rep = { ok: false, brightness: false, contrast: false, exposure: false, torch: false };
+  try {
+    var t = st && st.getVideoTracks && st.getVideoTracks()[0];
+    if (!t) return rep;
+    camCaps = (t.getCapabilities ? t.getCapabilities() : null) || {};
+    var adv = [];
+    if (Array.isArray(camCaps.exposureMode) && camCaps.exposureMode.indexOf('continuous') >= 0) adv.push({ exposureMode: 'continuous' });
+    if (Array.isArray(camCaps.whiteBalanceMode) && camCaps.whiteBalanceMode.indexOf('continuous') >= 0) adv.push({ whiteBalanceMode: 'continuous' });
+    if (camCaps.brightness && typeof camCaps.brightness.max === 'number') {
+      var bmin = typeof camCaps.brightness.min === 'number' ? camCaps.brightness.min : 0;
+      adv.push({ brightness: Math.min(camCaps.brightness.max, bmin + (camCaps.brightness.max - bmin) * 0.72) });
+      rep.brightness = true;
+    }
+    if (camCaps.contrast && typeof camCaps.contrast.max === 'number') {
+      var cmin = typeof camCaps.contrast.min === 'number' ? camCaps.contrast.min : 0;
+      adv.push({ contrast: Math.min(camCaps.contrast.max, cmin + (camCaps.contrast.max - cmin) * 0.6) });
+      rep.contrast = true;
+    }
+    if (adv.length) { try { await t.applyConstraints({ advanced: adv }); } catch (e) { } }
+
+    /* 저조도 모드 — 노출 보정을 한 단계 올린다(지원 기기만) */
+    var e = expMaxOf();
+    if (e) {
+      rep.exposure = await applyExposure(Math.min(e.max, wantEV));
+      camReport.expMax = e.max;
+    }
+
+    /* 토치 버튼 표시 */
+    camReport.torch = !!camCaps.torch;
+    var tb = document.getElementById('torchBtn');
+    if (tb) tb.style.display = camCaps.torch ? '' : 'none';
+
+    /* 30fps 유지(해상도 우선). 노출 보정을 못 쓰는 기기만 24fps 로 조금 늘린다 */
+    if (!e) {
+      try { await t.applyConstraints({ frameRate: { ideal: 24, min: 15, max: 30 } }); } catch (err) { }
+    }
+    rep.ok = true;
+    paintRes();
+    try { console.info('[도장 폰카메라] 저조도 설정 ' + JSON.stringify(rep)); } catch (err) { }
+  } catch (err) { }
+  return rep;
+}
+
+/* 폰 화면에 지금 실제로 보내는 해상도·노출·토치 상태를 작게 보여 준다 */
+function paintRes() {
+  var el = document.getElementById('resChip');
+  if (!el) return;
+  var w = pv.videoWidth || 0, h = pv.videoHeight || 0;
+  if (!w || !h) { el.style.display = 'none'; return; }
+  camReport.w = w; camReport.h = h;
+  var parts = [w + '×' + h];
+  if (camReport.exposure !== null && camReport.exposure !== undefined) {
+    parts.push('저조도 모드 켜짐 · 노출 ' + (camReport.exposure > 0 ? '+' : '') + (Math.round(camReport.exposure * 10) / 10));
+  } else {
+    parts.push('저조도 모드: 노출 보정 미지원');
+  }
+  if (camReport.torchOn) parts.push('🔦 켜짐');
+  el.textContent = parts.join(' · ');
+  el.style.display = '';
+}
+
+/* 화면이 계속 어두우면 위쪽에 작은 표시를 띄운다(사범님이 바로 알 수 있게). */
+var lightT = null, lightCv = null, lightDark = 0;
+function startLightMeter() {
+  if (lightT) return;
+  lightT = setInterval(function () {
+    try {
+      if (!stream || !pv.videoWidth) { elLight.style.display = 'none'; return; }
+      if (!lightCv) { lightCv = document.createElement('canvas'); lightCv.width = 32; lightCv.height = 18; }
+      var c = lightCv.getContext('2d', { willReadFrequently: true });
+      c.drawImage(pv, 0, 0, 32, 18);
+      var d = c.getImageData(0, 0, 32, 18).data, n = 0, s = 0;
+      for (var i = 0; i < d.length; i += 4) { s += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114; n++; }
+      var lum = n ? s / n : 0;
+      if (lum < 45) lightDark++; else lightDark = 0;
+      if (lightDark >= 2) {
+        elLight.style.display = '';
+        elLight.textContent = '🌙 화면이 어두워요 (' + Math.round(lum) + ')';
+      } else elLight.style.display = 'none';
+    } catch (e) { }
+  }, 1500);
+}
+
+async function openCamera(deviceId, fromIdx) {
+  var bases = [];
+  if (deviceId) bases.push({ deviceId: { exact: deviceId } });
+  bases.push({ facingMode: { ideal: 'environment' } });
+  bases.push({});
+  var list = [];
+  bases.forEach(function (b) { CAM_LEVELS.forEach(function (lv) { list.push(Object.assign({}, lv, b)); }); });
+  var lastErr = null;
+  for (var i = (fromIdx || 0); i < list.length; i++) {
+    try {
+      var st = await navigator.mediaDevices.getUserMedia({ video: list[i], audio: false });
+      pv.srcObject = st;
+      try { await pv.play(); } catch (e) { }
+      var got = await waitFrames(2500);
+      if (!got) {
+        try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
+        pv.srcObject = null;
+        lastErr = { name: 'NoFramesError' };
+        continue;
+      }
+      return st;
+    } catch (e) {
+      lastErr = e;
+      var n = (e && e.name) || '';
+      if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'NotReadableError') throw e;
+    }
+  }
+  throw (lastErr || new Error('camera'));
+}
+
+function stopStream() {
+  if (!stream) return;
+  try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
+  stream = null;
+}
+
+async function ensureCamera() {
+  if (stream && stream.getVideoTracks().length && stream.getVideoTracks()[0].readyState === 'live') return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    lastErr = camErrText(null);
+    return false;
+  }
+  try {
+    /* 1280×720 이 1순위. 카메라가 뜨는 데 2초를 넘으면 960×540 으로 한 단계 내린다. */
+    var t0 = Date.now();
+    stream = await openCamera(null, 0);
+    var openMs = Date.now() - t0;
+    camReport.openMs = openMs;
+    var st0 = stream.getVideoTracks()[0];
+    var gs = (st0 && st0.getSettings) ? st0.getSettings() : {};
+    if (openMs > 2000 && (gs.width || 0) >= 1100) {
+      var slow = stream, next = null;
+      try { next = await openCamera(null, 1); } catch (e) { next = null; }
+      if (next) {
+        stream = next;
+        camReport.downgraded = true;
+        camReport.level = 1;
+        try { slow.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
+        try { console.info('[도장 폰카메라] 시작이 ' + openMs + 'ms 걸려 960×540 으로 내렸습니다'); } catch (e) { }
+      }
+    }
+    try { if (stream.getVideoTracks()[0]) stream.getVideoTracks()[0].contentHint = 'detail'; } catch (e) { }
+    lastErr = '';
+    tuneLowLight(stream);
+    startLightMeter();
+    paintZoomUi();
+    listCams();
+    paintRes();
+    if (openMs > 1200) {
+      try { console.info('[도장 폰카메라] 카메라 시작 ' + openMs + 'ms · ' + (pv.videoWidth || 0) + '×' + (pv.videoHeight || 0)); } catch (e) { }
+    }
+    return true;
+  } catch (e) {
+    lastErr = camErrText(e);
+    return false;
+  }
+}
+
+/* ---------- 1배 / 0.5배 ---------- */
+var camDevs = [];
+var zoomWant = 1;
+var canHalf = true;
+
+async function listCams() {
+  try {
+    var devs = await navigator.mediaDevices.enumerateDevices();
+    camDevs = devs.filter(function (d) { return d.kind === 'videoinput'; });
+    if (!findUltra() && !capZoomMin()) canHalf = false;
+  } catch (e) { camDevs = []; }
+  paintZoomUi();
+}
+function capZoomMin() {
+  try {
+    var t = stream && stream.getVideoTracks()[0];
+    if (t && t.getCapabilities) {
+      var c = t.getCapabilities();
+      if (c && c.zoom && typeof c.zoom.min === 'number' && c.zoom.max > c.zoom.min && c.zoom.min < 0.95) return c.zoom.min;
+    }
+  } catch (e) { }
+  return null;
+}
+function findUltra() {
+  for (var i = 0; i < camDevs.length; i++) {
+    var l = camDevs[i].label || '';
+    if (!l || FRONT_RE.test(l)) continue;
+    if (ULTRA_RE.test(l)) return camDevs[i];
+  }
+  return null;
+}
+function paintZoomUi() {
+  document.getElementById('z1').classList.toggle('on', zoomWant !== 0.5);
+  var b = document.getElementById('z05');
+  b.classList.toggle('on', zoomWant === 0.5);
+  b.classList.toggle('half-off', !canHalf && zoomWant !== 0.5);
+}
+
+async function setZoom(want) {
+  if (!stream) { zoomWant = want; paintZoomUi(); return; }
+  var track = stream.getVideoTracks()[0];
+  if (want === 1) {
+    try { await track.applyConstraints({ advanced: [{ zoom: 1 }] }); } catch (e) { }
+    zoomWant = 1;
+    var ultra = findUltra();
+    // 광각 렌즈로 넘어간 상태였다면 기본(1배) 카메라로 되돌린다
+    if (ultra && track && track.getSettings && track.getSettings().deviceId === ultra.deviceId) {
+      var main = camDevs.filter(function (d) { return d.deviceId !== ultra.deviceId && !FRONT_RE.test(d.label || ''); })[0];
+      if (main) await switchTo(main.deviceId);
+    }
+    paintZoomUi();
+    return;
+  }
+  // 0.5배
+  var zmin = capZoomMin();
+  if (zmin !== null) {
+    try { await track.applyConstraints({ advanced: [{ zoom: zmin }] }); zoomWant = 0.5; paintZoomUi(); return; } catch (e) { }
+  }
+  var u = findUltra();
+  if (u && u.deviceId) {
+    await switchTo(u.deviceId);
+    if (zoomWant === 0.5) return;
+  }
+  canHalf = false;
+  zoomWant = 1;
+  paintZoomUi();
+  setState(state === 'ok' ? 'ok' : state, elBig.textContent, '이 폰은 0.5배(광각)를 지원하지 않아요. 1배로 보내요.', state === 'ok' ? 'ok' : 'wait');
+}
+
+/* 카메라를 실제로 바꾼다 (영상이 흐르는 중이면 replaceTrack 으로 끊김 없이) */
+async function switchTo(deviceId) {
+  var old = stream;
+  var next = null;
+  try {
+    next = await openCamera(deviceId);
+  } catch (e) {
+    if (old) { pv.srcObject = old; }
+    return false;
+  }
+  stream = next;
+  tuneLowLight(next);
+  var newTrack = next.getVideoTracks()[0];
+  var replaced = false;
+  if (call && call.peerConnection) {
+    try {
+      var pc = call.peerConnection;
+      var sender = null;
+      pc.getSenders().forEach(function (s) {
+        if (s.track && s.track.kind === 'video') sender = s;
+      });
+      if (sender) { await sender.replaceTrack(newTrack); replaced = true; }
+    } catch (e) { }
+  }
+  if (old) { try { old.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } }
+  if (!replaced) sendStream();
+  else preferDetail();
+  camReport.torchOn = false;
+  paintRes();
+  zoomWant = (deviceId && findUltra() && findUltra().deviceId === deviceId) ? 0.5 : 1;
+  paintZoomUi();
+  return true;
+}
+
+async function cycleCamera() {
+  await listCams();
+  var rear = camDevs.filter(function (d) { return !FRONT_RE.test(d.label || '') || !d.label; });
+  if (rear.length < 2) {
+    setState(state === 'ok' ? 'ok' : state, elBig.textContent, '이 폰에서는 카메라가 하나만 보여요.', state === 'ok' ? 'ok' : 'wait');
+    return;
+  }
+  var cur = stream && stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings
+    ? stream.getVideoTracks()[0].getSettings().deviceId : '';
+  var idx = -1;
+  for (var i = 0; i < rear.length; i++) { if (rear[i].deviceId === cur) { idx = i; break; } }
+  var next = rear[(idx + 1) % rear.length];
+  if (next && next.deviceId) switchTo(next.deviceId);
+}
+
+/* ---------- PeerJS 연결 ---------- */
+function newPeer() {
+  if (peer) { try { peer.destroy(); } catch (e) { } peer = null; }
+  if (typeof window.Peer !== 'function') {
+    setState('bad', '연결 프로그램을 못 불러왔어요', '인터넷이 되는지 확인하고 "다시 연결"을 눌러 주세요.', 'bad');
+    return null;
+  }
+  peer = new window.Peer(undefined, { config: ICE, debug: 0 });
+
+  peer.on('open', function () {
+    netTries = 0;
+    join();
+    /* 데이터 연결을 기다리지 않고, 카메라가 이미 준비됐으면 바로 영상을 보낸다. */
+    trySend();
+  });
+
+  peer.on('error', function (e) {
+    var t = (e && e.type) || '';
+    if (t === 'peer-unavailable') {
+      /* 컴퓨터가 아직 대기 상태가 아니다 → 짧게 여러 번 다시 시도
+         (처음 10번은 0.6초 간격: 예전 2초보다 훨씬 빨리 붙는다) */
+      if (joinTries < 60) {
+        setState('wait', '도장 컴퓨터를 찾는 중…', '컴퓨터 화면에 QR이 떠 있는지 확인해 주세요.', 'wait');
+        clearTimeout(joinT);
+        joinT = setTimeout(join, joinTries < 10 ? 600 : 1500);
+      } else {
+        setState('bad', '도장 컴퓨터를 찾지 못했어요', '컴퓨터에서 "폰 카메라 QR 연결"을 다시 누르고, 폰에서 이 QR을 새로 찍어 주세요.', 'bad');
+      }
+      return;
+    }
+    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') {
+      /* 연결 서버가 잠깐 붐벼도(429 등) 스스로 다시 붙는다 */
+      if (netTries < 15) {
+        netTries++;
+        setState('wait', '연결 서버에 다시 붙는 중…', '잠시만 기다려 주세요. 스스로 다시 연결합니다.', 'wait');
+        clearTimeout(netT);
+        netT = setTimeout(function () { newPeer(); }, Math.min(12000, 1200 * netTries));
+      } else {
+        setState('warn', '연결이 불안정해요', '인터넷을 확인하고 "다시 연결"을 눌러 주세요.', 'wait');
+      }
+      return;
+    }
+    if (t === 'unavailable-id') { newPeer(); return; }
+    console.warn('[도장 폰카메라] peer error', e);
+  });
+
+  peer.on('disconnected', function () {
+    setState('warn', '연결이 끊겼어요', '자동으로 다시 연결하는 중이에요…', 'wait');
+    try { peer.reconnect(); } catch (e) { }
+  });
+
+  return peer;
+}
+
+function join() {
+  if (!peer) return;
+  if (!room) { showEnter(); return; }
+  if (!peer.open) return;
+  joinTries++;
+  try {
+    dconn = peer.connect('dojang-pc-' + room, { reliable: true, metadata: { kind: 'dojang-phone' } });
+  } catch (e) {
+    clearTimeout(joinT);
+    joinT = setTimeout(join, 2000);
+    return;
+  }
+  dconn.on('open', function () {
+    joinTries = 0;
+    setState('wait', '연결됐어요!', '이제 카메라 영상을 보냅니다…', 'wait');
+    trySend();
+  });
+  dconn.on('data', function (msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.t === 'video-ok') {
+      verified = true;
+      if (!tLinked) tLinked = Date.now();
+      setState('ok', '✅ 도장 컴퓨터에 연결됐어요!', '이 화면을 켜 두세요', 'ok');
+    } else if (msg.t === 'no-video') {
+      setState('warn', '영상이 컴퓨터에 안 들어가요', '"다시 연결"을 한 번 눌러 주세요.', 'wait');
+    } else if (msg.t === 'bye') {
+      setState('warn', '컴퓨터에서 연결을 끊었어요', '컴퓨터에서 "폰 카메라 QR 연결"을 다시 눌러 주세요.', 'wait');
+    }
+  });
+  dconn.on('close', function () {
+    verified = false;
+    if (state === 'ok' || state === 'wait') {
+      setState('warn', '연결이 끊겼어요', '자동으로 다시 연결하는 중이에요…', 'wait');
+    }
+    clearTimeout(joinT);
+    joinT = setTimeout(join, 2500);
+  });
+  dconn.on('error', function () {
+    clearTimeout(joinT);
+    joinT = setTimeout(join, 2500);
+  });
+}
+
+async function startSend() {
+  var ok = await ensureCamera();
+  if (!ok) {
+    setState('bad', '카메라를 켜지 못했어요', lastErr + ' 연결은 되어 있으니 카메라만 허용하면 영상이 나갑니다.', 'bad');
+    return;
+  }
+  trySend();
+}
+
+/* 카메라와 피어가 둘 다 준비되는 즉시 영상을 보낸다(서로 기다리지 않는다). */
+function trySend() {
+  if (!peer || !peer.open || !stream) return;
+  if (call) {
+    var cs = '';
+    try { cs = (call.peerConnection && call.peerConnection.connectionState) || ''; } catch (e) { }
+    if (cs !== 'failed' && cs !== 'closed' && cs !== 'disconnected') return;
+  }
+  sendStream();
+}
+
+function sendStream() {
+  if (!peer || !peer.open || !stream) return;
+  if (call) { try { call.close(); } catch (e) { } call = null; }
+  try {
+    call = peer.call('dojang-pc-' + room, stream);
+  } catch (e) {
+    setState('warn', '영상을 보내지 못했어요', '"다시 연결"을 눌러 주세요.', 'wait');
+    return;
+  }
+  if (!call) return;
+  preferDetail();
+  setTimeout(preferDetail, 1200);
+  setState(verified ? 'ok' : 'wait', verified ? '✅ 연결됐어요!' : '영상을 보내는 중…', verified ? '이 화면을 켜 두세요' : '컴퓨터 화면에 그림이 나오는지 봐 주세요.', verified ? 'ok' : 'wait');
+  call.on('close', function () {
+    if (state !== 'bad') setState('warn', '영상이 끊겼어요', '다시 연결하는 중이에요…', 'wait');
+    clearTimeout(joinT);
+    joinT = setTimeout(join, 2500);
+  });
+  call.on('error', function () { });
+  watchCall();
+}
+
+/* 영상이 흔들려도 해상도를 깎지 않고 프레임률을 낮춰서 버티게 한다.
+   (degradationPreference: maintain-resolution + contentHint: detail) */
+function preferDetail() {
+  if (!stream) return;
+  try { if (stream.getVideoTracks()[0]) stream.getVideoTracks()[0].contentHint = 'detail'; } catch (e) { }
+  if (!call || !call.peerConnection) return;
+  try {
+    call.peerConnection.getSenders().forEach(function (s) {
+      if (!s.track || s.track.kind !== 'video') return;
+      try {
+        var p = s.getParameters();
+        p.degradationPreference = 'maintain-resolution';
+        if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+        p.encodings.forEach(function (en) { en.maxBitrate = Math.max(en.maxBitrate || 0, 2500000); });
+        var pr = s.setParameters(p);
+        if (pr && pr.catch) pr.catch(function () { });
+      } catch (e) { }
+    });
+  } catch (e) { }
+}
+
+/* 영상 연결 상태를 살펴보다 실패하면 한 번 다시 건다 */
+function watchCall() {
+  clearInterval(watchT);
+  var started = Date.now(), retried = false;
+  watchT = setInterval(function () {
+    if (!call || !call.peerConnection) return;
+    var cs = call.peerConnection.connectionState;
+    if (cs === 'connected') {
+      clearInterval(watchT);
+      preferDetail();
+      /* 영상이 실제로 오가는 중이면 컴퓨터의 확인 메시지를 기다리지 않고 바로 알린다 */
+      if (!verified) {
+        verified = true;
+        if (!tLinked) tLinked = Date.now();
+        setState('ok', '✅ 도장 컴퓨터에 연결됐어요!', '이 화면을 켜 두세요', 'ok');
+      }
+      return;
+    }
+    if ((cs === 'failed' || cs === 'disconnected') && Date.now() - started > 2500) {
+      clearInterval(watchT);
+      if (!retried) { retried = true; sendStream(); }
+      else setState('warn', '영상이 안 들어가요', '폰을 도장 와이파이에 연결한 뒤 "다시 연결"을 눌러 주세요.', 'wait');
+      return;
+    }
+    if (Date.now() - started > 20000) {
+      clearInterval(watchT);
+      if (!verified) setState('warn', '영상 확인이 늦어요', '컴퓨터 화면을 확인해 주세요. 안 되면 "다시 연결"을 눌러 주세요.', 'wait');
+    }
+  }, 700);
+}
+
+function reconnect() {
+  verified = false;
+  clearTimeout(joinT); clearInterval(watchT);
+  if (call) { try { call.close(); } catch (e) { } call = null; }
+  if (dconn) { try { dconn.close(); } catch (e) { } dconn = null; }
+  joinTries = 0;
+  if (!room) { showEnter(); return; }
+  setState('wait', '연결 중…', '도장 컴퓨터를 찾고 있어요', 'wait');
+  if (!peer || peer.destroyed) newPeer();
+  else if (peer.open) join();
+  else { try { peer.reconnect(); } catch (e) { newPeer(); } }
+}
+
+/* ---------- 방 번호 입력 ---------- */
+function showEnter() {
+  elEnter.classList.remove('hidden');
+  setTimeout(function () { try { elInput.focus(); } catch (e) { } }, 120);
+}
+document.getElementById('roomGo').addEventListener('click', function () {
+  var v = cleanRoom(elInput.value);
+  if (v.length < 3) {
+    elInput.style.borderColor = '#ff6b6b';
+    setTimeout(function () { elInput.style.borderColor = '#3d5a8a'; }, 1200);
+    return;
+  }
+  room = v;
+  elEnter.classList.add('hidden');
+  elRoom.textContent = '방 ' + room;
+  history.replaceState(null, '', '?room=' + encodeURIComponent(room));
+  joinTries = 0;
+  setState('wait', '연결 중…', '도장 컴퓨터를 찾고 있어요', 'wait');
+  if (!peer) newPeer();
+  else if (peer.open) join();
+  keepAwake();
+});
+elInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('roomGo').click(); });
+
+/* 후면 카메라 우선: 화면 아무 곳이나 눌러도 깨어 있게 */
+document.addEventListener('pointerdown', function () { keepAwake(); }, { passive: true });
+
+/* ---------- 단추 ---------- */
+document.getElementById('z1').addEventListener('click', function () { keepAwake(); setZoom(1); });
+document.getElementById('z05').addEventListener('click', function () { keepAwake(); setZoom(0.5); });
+document.getElementById('switchCam').addEventListener('click', function () { keepAwake(); cycleCamera(); });
+document.getElementById('torchBtn').addEventListener('click', function () { keepAwake(); setTorch(!camReport.torchOn); });
+document.getElementById('retry').addEventListener('click', function () { keepAwake(); reconnect(); });
+/* 해상도·노출 상태를 1.5초마다 폰 화면에 다시 적는다 */
+setInterval(paintRes, 1500);
+
+/* ---------- 시작 ---------- */
+elRoom.textContent = room ? '방 ' + room : '방 ----';
+keepAwake();
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  setState('bad', '카메라를 쓸 수 없어요', '사파리나 크롬에서 https:// 주소로 열어 주세요.', 'bad');
+}
+if (!room) {
+  showEnter();
+  boot();          /* 권한을 미리 받아 두면 연결이 빨라요 */
+} else {
+  boot();          /* 카메라와 연결을 동시에, 서로 기다리지 않고 준비 */
+}
+
+function boot() {
+  ensureCamera().then(function (ok) {
+    if (ok) trySend();
+    else if (state !== 'bad') setState('bad', '카메라를 켜지 못했어요', lastErr + ' 연결은 되어 있으니 카메라만 허가하면 영상이 나갑니다.', 'bad');
+  });
+  newPeer();
+}
+
+/* 디버그용 (화면에는 안 보임) */
+window.CAM_STATE = function () {
+  return {
+    state: state, room: room, verified: verified,
+    peerOpen: !!(peer && peer.open), dconn: !!(dconn && dconn.open),
+    call: !!call, cam: !!stream, videoW: pv.videoWidth, videoH: pv.videoHeight,
+    error: lastErr, zoom: zoomWant, canHalf: canHalf, camDevs: camDevs.length,
+    msToLink: tLinked ? (tLinked - tStart) : null,
+    report: camReport, caps: { exposure: !!expMaxOf(), torch: !!camCaps.torch }
+  };
+};
+window.CAM_TORCH = setTorch;
+window.CAM_EXPOSURE = applyExposure;
+window.CAM_SENDER = function () {
+  try {
+    if (!call || !call.peerConnection) return null;
+    var s = null;
+    call.peerConnection.getSenders().forEach(function (x) { if (x.track && x.track.kind === 'video') s = x; });
+    if (!s) return null;
+    var p = s.getParameters();
+    return {
+      degradationPreference: p.degradationPreference,
+      encodings: p.encodings,
+      hint: stream && stream.getVideoTracks()[0] ? stream.getVideoTracks()[0].contentHint : null
+    };
+  } catch (e) { return String(e); }
+};
+window.CAM_DEBUG = function () {
+  var pcs = null;
+  try { pcs = dconn && dconn.peerConnection ? dconn.peerConnection.connectionState : null; } catch (e) { }
+  var mcs = null;
+  try { mcs = call && call.peerConnection ? call.peerConnection.connectionState : null; } catch (e) { }
+  var dInfo = {};
+  try {
+    var dpc = dconn && dconn.peerConnection;
+    dInfo = { local: !!(dpc && dpc.localDescription), remote: !!(dpc && dpc.remoteDescription), ice: dpc && dpc.iceConnectionState };
+  } catch (e) { }
+  return {
+    state: state, verified: verified,
+    peerOpen: !!(peer && peer.open), peerId: peer && peer.id, destroyed: !!(peer && peer.destroyed),
+    connIds: peer && peer.connections ? Object.keys(peer.connections) : [],
+    dconnOpen: !!(dconn && dconn.open), dconnId: dconn && dconn.connectionId,
+    dataState: pcs, mediaState: mcs, dInfo: dInfo,
+    hasCall: !!call, camW: pv.videoWidth, camH: pv.videoHeight, err: lastErr
+  };
+};
+window.CAM_RETRY = reconnect;
+window.CAM_TEST_STREAM = function (st) { stream = st; pv.srcObject = st; sendStream(); };
+})();
+</script>
+</body>
+</html>
