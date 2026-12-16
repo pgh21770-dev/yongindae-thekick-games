@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GOOD BYE, 2026 · 필름 Recap</title>
+<style>
+  :root {
+    --bg: #261a13;
+    --card: rgba(18, 14, 12, 0.86);
+    --card-border: rgba(255, 240, 224, 0.14);
+    --text: #f7efe6;
+    --muted: #b7a89a;
+    --accent: #f3d7b3;
+    --danger: #e26d5c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    min-height: 100%;
+    color: var(--text);
+    background-color: var(--bg);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* 자체 SVG 털/점박이 질감 배경 */
+  .fur-bg {
+    position: fixed; inset: 0; z-index: -1;
+    background-color: #261912;
+    background-image:
+      radial-gradient(ellipse at 20% 15%, rgba(236, 221, 202, 0.36) 0%, rgba(236, 221, 202, 0.12) 4%, transparent 9%),
+      radial-gradient(ellipse at 78% 12%, rgba(236, 221, 202, 0.34) 0%, rgba(236, 221, 202, 0.1) 4%, transparent 8.5%),
+      radial-gradient(ellipse at 48% 36%, rgba(236, 221, 202, 0.32) 0%, rgba(236, 221, 202, 0.08) 3.5%, transparent 8%),
+      radial-gradient(ellipse at 14% 58%, rgba(236, 221, 202, 0.36) 0%, rgba(236, 221, 202, 0.1) 4.2%, transparent 9.5%),
+      radial-gradient(ellipse at 86% 52%, rgba(236, 221, 202, 0.33) 0%, rgba(236, 221, 202, 0.09) 3.8%, transparent 8.5%),
+      radial-gradient(ellipse at 35% 78%, rgba(236, 221, 202, 0.34) 0%, rgba(236, 221, 202, 0.1) 4%, transparent 9%),
+      radial-gradient(ellipse at 72% 85%, rgba(236, 221, 202, 0.35) 0%, rgba(236, 221, 202, 0.11) 4.2%, transparent 9.2%),
+      radial-gradient(circle at 50% 50%, rgba(62, 41, 28, 0.65), rgba(22, 14, 10, 0.92));
+    background-size: 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 100% 100%;
+    filter: blur(0.4px);
+  }
+
+  .hidden { display: none !important; }
+
+  /* ================= INTRO SCREEN ================= */
+  .intro-wrap {
+    min-height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .intro-poster {
+    position: relative;
+    width: 100%; max-width: 390px;
+    aspect-ratio: 3 / 4.1;
+    border-radius: 18px;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(242, 228, 208, 0.42) 0 18px, transparent 36px),
+      radial-gradient(circle at 82% 24%, rgba(242, 228, 208, 0.38) 0 16px, transparent 34px),
+      radial-gradient(circle at 30% 76%, rgba(242, 228, 208, 0.4) 0 20px, transparent 38px),
+      radial-gradient(circle at 76% 78%, rgba(242, 228, 208, 0.35) 0 15px, transparent 32px),
+      linear-gradient(160deg, #3a271c 0%, #241710 100%);
+    background-size: 160px 160px, 180px 180px, 190px 190px, 170px 170px, 100% 100%;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 244, 230, 0.12);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px 20px;
+    overflow: hidden;
+  }
+  .tape-badge {
+    background: #efe2cf;
+    color: #2b1e16;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    padding: 6px 16px;
+    border-radius: 3px;
+    transform: rotate(-1.5deg);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    margin-bottom: 18px;
+  }
+  .collage-title {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    margin-bottom: 26px;
+    user-select: none;
+  }
+  .collage-row {
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+  }
+  .cut-letter {
+    font-family: 'Jua', 'Black Han Sans', sans-serif;
+    font-size: clamp(40px, 11vw, 52px);
+    line-height: 1;
+    font-weight: 800;
+    padding: 2px 4px;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    display: inline-block;
+  }
+  .c1 { color: #f6efe6; transform: rotate(-4deg); }
+  .c2 { color: #9c2b2e; transform: rotate(3deg); }
+  .c3 { color: #a7d19c; transform: rotate(-2deg); }
+  .c4 { color: #f1a7b8; transform: rotate(4deg); }
+  .c5 { color: #2b4478; transform: rotate(-3deg); margin-left: 8px; }
+  .c6 { color: #e2b842; transform: rotate(2deg); }
+  .c7 { color: #9b2226; transform: rotate(-4deg); }
+  .y1 { color: #f1a7b8; transform: rotate(-3deg); }
+  .y2 { color: #f6efe6; transform: rotate(2deg); }
+  .y3 { color: #2b4478; transform: rotate(-2deg); }
+  .y4 { color: #a7d19c; transform: rotate(4deg); }
+
+  /* 소품 일러스트 */
+  .sticker { position: absolute; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45)); }
+  .sticker-star1 { top: 22%; right: 8%; transform: rotate(12deg); }
+  .sticker-star2 { bottom: 26%; right: 12%; transform: rotate(-8deg); }
+  .sticker-film { left: 6%; top: 46%; transform: rotate(-16deg); }
+  .sticker-sd { left: 10%; bottom: 25%; transform: rotate(-18deg); }
+  .sticker-cam { right: 5%; top: 50%; transform: rotate(10deg); }
+
+  .metal-btn {
+    position: relative; z-index: 2;
+    border: none; cursor: pointer;
+    padding: 13px 30px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; font-weight: 700;
+    color: #1f1b18;
+    background: linear-gradient(180deg, #ffffff 0%, #d4d7dc 48%, #9aa0a8 52%, #e6e8ec 100%);
+    box-shadow:
+      0 8px 22px rgba(0,0,0,0.5),
+      inset 0 2px 3px rgba(255,255,255,0.9),
+      inset 0 -2px 4px rgba(0,0,0,0.25);
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+  .metal-btn:active { transform: scale(0.96); }
+
+  .recap-beads {
+    display: flex; gap: 5px; margin-top: 30px;
+  }
+  .bead {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ffffff 0%, #dcd6ce 60%, #9b9288 100%);
+    color: #1d1714;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+  }
+
+  /* ================= EDITOR SCREEN ================= */
+  .editor-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(14, 11, 9, 0.85);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(12px);
+    padding: 10px 16px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+  }
+  .topbar-brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--text);
+    padding: 6px 12px; border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; cursor: pointer;
+  }
+
+  .hero-header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+  .hero-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.18em; color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .hero-title {
+    font-family: 'Bodoni Moda', Georgia, serif;
+    font-size: clamp(32px, 8vw, 46px);
+    font-weight: 600; line-height: 1.05;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .hero-desc {
+    margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5;
+  }
+
+  .editor-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (min-width: 780px) {
+    .editor-grid { grid-template-columns: 1.15fr 0.85fr; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(14px);
+    border-radius: 16px;
+    padding: 16px;
+    min-width: 0;
+  }
+  .panel + .panel { margin-top: 14px; }
+  .panel-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .panel-help {
+    font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 0 0 12px;
+  }
+
+  .batch-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 14px;
+  }
+  select, .file-btn, .text-input {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .file-btn {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; font-weight: 700;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1f1610;
+  }
+  .file-btn.sub {
+    background: rgba(243, 215, 179, 0.16);
+    border-color: rgba(243, 215, 179, 0.4);
+    color: var(--accent);
+  }
+  .file-btn input[type="file"] {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; font-size: 0;
+  }
+
+  .months-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .month-card {
+    position: relative;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .month-card.has-img { border-color: rgba(243, 215, 179, 0.45); }
+  .month-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--text);
+  }
+  .month-thumb {
+    width: 100%; aspect-ratio: 5 / 4;
+    border-radius: 6px;
+    border: 1px dashed rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    background: rgba(0,0,0,0.35);
+    color: var(--muted); font-size: 20px;
+  }
+  .month-card.has-img .month-thumb { border-style: solid; border-color: transparent; }
+  .month-thumb img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .crop-hint {
+    font-size: 11.5px; color: var(--muted); margin: 10px 0 0; text-align: center;
+  }
+
+  .sound-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  .sound-name {
+    font-size: 12.5px; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px;
+  }
+  .preset-list {
+    display: flex; flex-direction: column; gap: 7px;
+    margin-bottom: 12px;
+  }
+  .preset-item {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .preset-item.active {
+    background: rgba(243, 215, 179, 0.14);
+    border-color: var(--accent);
+  }
+  .preset-play {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(0,0,0,0.35);
+    color: var(--accent);
+    font-size: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .preset-info { flex: 1; min-width: 0; }
+  .preset-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .preset-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .preset-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: var(--accent);
+    flex-shrink: 0;
+  }
+  .title-opt-row {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .title-opt-row label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .text-input { flex: 1; min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+
+  /* Preview & Render column */
+  .film-stage {
+    width: 100%;
+    max-width: 310px;
+    margin: 0 auto 14px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  #screen {
+    width: 100%; height: auto; display: block;
+    aspect-ratio: 9 / 16;
+  }
+  .action-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .btn-action {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    padding: 11px 10px; border-radius: 10px;
+    font-size: 13.5px; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-action.primary {
+    background: var(--accent);
+    color: #1f1610;
+    border-color: var(--accent);
+  }
+  .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .progress-track {
+    width: 100%; height: 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden; margin-bottom: 8px;
+  }
+  .progress-bar {
+    width: 0%; height: 100%;
+    background: linear-gradient(90deg, #d88c51, #f3d7b3);
+    transition: width 0.1s linear;
+  }
+  .status-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px; color: var(--muted);
+    text-align: center;
+  }
+  .download-ready {
+    margin-top: 10px;
+    display: flex; justify-content: center;
+  }
+  .download-link {
+    display: inline-block;
+    text-decoration: none;
+    background: rgba(167, 209, 156, 0.2);
+    border: 1px solid rgba(167, 209, 156, 0.5);
+    color: #c5e8bb;
+    padding: 8px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 600;
+  }
+  .footer-note {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: rgba(247, 239, 230, 0.55);
+    margin-top: 18px;
+  }
+
+  /* Crop Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(0,0,0,0.82);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal-box {
+    width: 100%; max-width: 400px;
+    background: #181310;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .modal-head strong { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+  .crop-canvas-wrap {
+    width: 100%; aspect-ratio: 5 / 4;
+    background: #000; border-radius: 10px; overflow: hidden;
+    touch-action: none; cursor: grab;
+    margin-bottom: 12px;
+  }
+  #cropCanvas { width: 100%; height: 100%; display: block; }
+  .zoom-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    font-size: 12px; color: var(--muted);
+  }
+  .zoom-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .modal-actions {
+    display: flex; gap: 8px;
+  }
+  .modal-actions button, .modal-actions label {
+    flex: 1; text-align: center;
+    padding: 9px 8px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08); color: var(--text);
+  }
+  .modal-actions .btn-del { color: #f29b8f; border-color: rgba(226, 109, 92, 0.45); }
+  .modal-actions .btn-ok { background: var(--accent); color: #1f1610; border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="fur-bg" aria-hidden="true"></div>
+
+<!-- 1. INTRO SCREEN -->
+<section id="introScreen" class="intro-wrap">
+  <div class="intro-poster">
+    <div class="tape-badge">2026 FILM RECAP</div>
+
+    <!-- 별 스티커 -->
+    <svg class="sticker sticker-star1" width="38" height="38" viewBox="0 0 40 40">
+      <polygon points="20,2 24,14 37,11 27,20 35,31 22,26 16,38 15,24 3,22 14,15" fill="#efe494"/>
+    </svg>
+    <svg class="sticker sticker-star2" width="24" height="24" viewBox="0 0 40 40">
+      <polygon points="20,2 24,14 37,11 27,20 35,31 22,26 16,38 15,24 3,22 14,15" fill="#efe494"/>
+    </svg>
+
+    <!-- 필름 롤 스티커 -->
+    <svg class="sticker sticker-film" width="44" height="54" viewBox="0 0 44 54">
+      <rect x="10" y="2" width="22" height="5" rx="2" fill="#222"/>
+      <rect x="6" y="7" width="30" height="40" rx="4" fill="#f3b61f"/>
+      <rect x="6" y="7" width="30" height="9" rx="2" fill="#1b1b1b"/>
+      <rect x="6" y="38" width="30" height="9" rx="2" fill="#1b1b1b"/>
+      <text x="21" y="27" text-anchor="middle" font-family="monospace" font-size="7" font-weight="bold" fill="#1b1b1b">FILM</text>
+      <text x="21" y="34" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="#1b1b1b">400</text>
+    </svg>
+
+    <!-- SD 카드 스티커 -->
+    <svg class="sticker sticker-sd" width="34" height="42" viewBox="0 0 34 42">
+      <polygon points="8,2 32,2 32,40 2,40 2,10" fill="#1f1f22" stroke="#444" stroke-width="1"/>
+      <rect x="10" y="5" width="3" height="6" fill="#d9aa3c"/>
+      <rect x="15" y="5" width="3" height="6" fill="#d9aa3c"/>
+      <rect x="20" y="5" width="3" height="6" fill="#d9aa3c"/>
+      <rect x="25" y="5" width="3" height="6" fill="#d9aa3c"/>
+    </svg>
+
+    <!-- 빈티지 캠코더 스티커 -->
+    <svg class="sticker sticker-cam" width="52" height="44" viewBox="0 0 56 48">
+      <rect x="12" y="12" width="34" height="22" rx="5" fill="#d5d8de"/>
+      <circle cx="14" cy="23" r="9" fill="#262930" stroke="#99a0ad" stroke-width="2.5"/>
+      <circle cx="14" cy="23" r="4" fill="#526582"/>
+      <rect x="24" y="6" width="16" height="6" rx="2" fill="#8b919c"/>
+      <circle cx="38" cy="20" r="3" fill="#e0635a"/>
+    </svg>
+
+    <div class="collage-title" aria-label="GOOD BYE 2026">
+      <div class="collage-row">
+        <span class="cut-letter c1">G</span>
+        <span class="cut-letter c2">O</span>
+        <span class="cut-letter c3">O</span>
+        <span class="cut-letter c4">D</span>
+        <span class="cut-letter c5">B</span>
+        <span class="cut-letter c6">Y</span>
+        <span class="cut-letter c7">E</span>
+      </div>
+      <div class="collage-row">
+        <span class="cut-letter y1">2</span>
+        <span class="cut-letter y2">0</span>
+        <span class="cut-letter y3">2</span>
+        <span class="cut-letter y4">6</span>
+      </div>
+    </div>
+
+    <button id="startBtn" class="metal-btn" type="button">make your film →</button>
+
+    <div class="recap-beads" aria-hidden="true">
+      <span class="bead">R</span>
+      <span class="bead">E</span>
+      <span class="bead">C</span>
+      <span class="bead">A</span>
+      <span class="bead">P</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2. EDITOR SCREEN -->
+<section id="editorScreen" class="editor-wrap hidden">
+  <header class="topbar">
+    <span class="topbar-brand">2026 FILM RECAP</span>
+    <button id="homeBtn" class="btn-ghost" type="button">← HOME</button>
+  </header>
+
+  <div class="hero-header">
+    <div class="hero-kicker">12 MONTHS · 12 MEMORIES</div>
+    <h1 class="hero-title">GOOD BYE, 2026</h1>
+    <p class="hero-desc">잊고 싶지 않은 소중한 순간들을 하나의 필름으로 RECAP 영상을 만들어보세요!</p>
+  </div>
+
+  <div class="editor-grid">
+    <div>
+      <div class="panel">
+        <div class="panel-label">01 / 사진 가져오기</div>
+        <p class="panel-help">월별 한 장씩, 총 12장. 여러 장을 한 번에 고르면 선택한 시작 월부터 차례대로 들어갑니다.</p>
+
+        <div class="batch-row">
+          <select id="startMonthSelect" aria-label="시작 월"></select>
+          <label class="file-btn" style="flex:1;">
+            <span>📷 사진 한 번에 고르기 (최대 12장)</span>
+            <input id="batchFileInput" type="file" accept="image/*" multiple>
+          </label>
+        </div>
+
+        <div id="monthsGrid" class="months-grid"></div>
+        <p class="crop-hint">사진을 누르면 5:4 크롭과 위치를 조정할 수 있어요.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label">02 / 사운드 (18초 맞춤)</div>
+        <p class="panel-help">어울리는 5가지 음원 중 고르거나, 내 음악 파일을 직접 넣을 수 있어요.</p>
+        <div id="presetList" class="preset-list"></div>
+        <div class="sound-row">
+          <label class="file-btn sub">
+            <span>내 음악 파일 선택</span>
+            <input id="audioFileInput" type="file" accept="audio/*">
+          </label>
+          <span id="audioFileName" class="sound-name">선택 없음 (무음 18초)</span>
+        </div>
+        <p class="panel-help" style="margin-top:8px; margin-bottom:0;">영상 길이 18초 고정 · 음악은 처음 18초 사용</p>
+
+        <div class="title-opt-row">
+          <label for="filmTitleInput">상단 문구</label>
+          <input id="filmTitleInput" class="text-input" type="text" value="2026 RECAP" maxlength="24">
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="panel-label">03 / YOUR FILM</div>
+      <div class="film-stage">
+        <canvas id="screen" width="720" height="1280"></canvas>
+      </div>
+
+      <div class="action-row">
+        <button id="previewBtn" class="btn-action" type="button">미리보기</button>
+        <button id="exportBtn" class="btn-action primary" type="button">영상 저장</button>
+      </div>
+
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      <div id="statusLine" class="status-line">0 / 12장 선택됨</div>
+      <div id="downloadReady" class="download-ready hidden"></div>
+    </aside>
+  </div>
+
+  <div class="footer-note">Your photos stay on your device · 100% 오프라인 작동</div>
+</section>
+
+<!-- 다중 선택 파일 input (월 칸 클릭 시에도 여러 장 선택 가능) -->
+<input id="singleFileInput" type="file" accept="image/*" multiple class="hidden">
+
+<!-- 3. CROP MODAL -->
+<div id="cropModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong id="cropModalTitle">JAN · 5:4 크롭</strong>
+      <button id="cropCloseBtn" class="btn-ghost" type="button">닫기</button>
+    </div>
+    <div class="crop-canvas-wrap">
+      <canvas id="cropCanvas" width="450" height="360"></canvas>
+    </div>
+    <div class="zoom-row">
+      <span>확대</span>
+      <input id="zoomRange" type="range" min="1" max="2.5" step="0.02" value="1">
+      <span id="zoomVal">1.0x</span>
+    </div>
+    <div class="modal-actions">
+      <button id="cropDeleteBtn" class="btn-del" type="button">사진 삭제</button>
+      <label>
+        교체
+        <input id="cropReplaceInput" type="file" accept="image/*" class="hidden">
+      </label>
+      <button id="cropSaveBtn" class="btn-ok" type="button">완료</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const FULL_MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  const TOTAL_SEC = 18;
+  const FPS = 30;
+
+  // 상태: 12개월 슬롯 { img, url, zoom, panX, panY }
+  const slots = Array.from({ length: 12 }, () => null);
+  let audioFile = null;
+  let audioUrl = null;
+  let isPreviewing = false;
+  let isExporting = false;
+  let rafId = null;
+  let previewAudio = null;
+  let editingIndex = -1;
+
+  // DOM
+  const introScreen = document.getElementById('introScreen');
+  const editorScreen = document.getElementById('editorScreen');
+  const startBtn = document.getElementById('startBtn');
+  const homeBtn = document.getElementById('homeBtn');
+  const startMonthSelect = document.getElementById('startMonthSelect');
+  const batchFileInput = document.getElementById('batchFileInput');
+  const singleFileInput = document.getElementById('singleFileInput');
+  const monthsGrid = document.getElementById('monthsGrid');
+  const audioFileInput = document.getElementById('audioFileInput');
+  const audioFileName = document.getElementById('audioFileName');
+  const presetList = document.getElementById('presetList');
+  const filmTitleInput = document.getElementById('filmTitleInput');
+
+  const PRESET_TRACKS = [
+    { id: 't0', title: '★ 내가 보낸 음원', sub: '방금 올린 녹화 음원 · 18초 맞춤', src: 'audio/custom.mp3' },
+    { id: 't1', title: '1. 빈티지 필름 비트', sub: '릴스 무드 · 몽환적인 로파이 힙합 (18s)', src: 'audio/track1.mp3' },
+    { id: 't2', title: '2. 청춘 인디 팝', sub: '산뜻한 일렉기타 & 경쾌한 드럼 (18s)', src: 'audio/track2.mp3' },
+    { id: 't3', title: '3. 시네마틱 피아노', sub: '감동적인 연말 결산 · 피아노 & 스트링 (18s)', src: 'audio/track3.mp3' },
+    { id: 't4', title: '4. 레트로 시티팝', sub: '세련된 베이스 · 여행 & 드라이브 무드 (18s)', src: 'audio/track4.mp3' },
+    { id: 't5', title: '5. 포근한 어쿠스틱', sub: '잔잔한 기타 · 일상 브이로그 감성 (18s)', src: 'audio/track5.mp3' }
+  ];
+  let selectedPresetId = 't0';
+  audioUrl = 'audio/custom.mp3';
+  audioFileName.textContent = '★ 내가 보낸 음원';
+  let sampleAudio = null;
+  let playingSampleId = null;
+
+  function stopSampleAudio() {
+    if (sampleAudio) { sampleAudio.pause(); sampleAudio = null; }
+    playingSampleId = null;
+    renderPresets();
+  }
+
+  function renderPresets() {
+    presetList.innerHTML = '';
+    PRESET_TRACKS.forEach(tr => {
+      const item = document.createElement('div');
+      item.className = 'preset-item' + (selectedPresetId === tr.id ? ' active' : '');
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'preset-play';
+      playBtn.textContent = playingSampleId === tr.id ? '■' : '▶';
+      playBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (playingSampleId === tr.id) {
+          stopSampleAudio();
+          return;
+        }
+        stopSampleAudio();
+        stopPreview();
+        sampleAudio = new Audio(tr.src);
+        playingSampleId = tr.id;
+        sampleAudio.onended = () => stopSampleAudio();
+        sampleAudio.play().catch(() => stopSampleAudio());
+        renderPresets();
+      });
+
+      const info = document.createElement('div');
+      info.className = 'preset-info';
+      const t = document.createElement('div'); t.className = 'preset-title'; t.textContent = tr.title;
+      const s = document.createElement('div'); s.className = 'preset-sub'; s.textContent = tr.sub;
+      info.appendChild(t); info.appendChild(s);
+
+      const badge = document.createElement('span');
+      badge.className = 'preset-badge';
+      badge.textContent = selectedPresetId === tr.id ? '선택됨' : '선택';
+
+      item.appendChild(playBtn);
+      item.appendChild(info);
+      item.appendChild(badge);
+      item.addEventListener('click', () => {
+        if (selectedPresetId === tr.id) {
+          selectedPresetId = null;
+          audioUrl = null;
+          audioFileName.textContent = '선택 없음 (무음 18초)';
+        } else {
+          selectedPresetId = tr.id;
+          audioFile = null;
+          audioUrl = tr.src;
+          audioFileName.textContent = tr.title;
+        }
+        renderPresets();
+      });
+      presetList.appendChild(item);
+    });
+  }
+  renderPresets();
+  const screenCanvas = document.getElementById('screen');
+  const ctx = screenCanvas.getContext('2d');
+  const previewBtn = document.getElementById('previewBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const progressBar = document.getElementById('progressBar');
+  const statusLine = document.getElementById('statusLine');
+  const downloadReady = document.getElementById('downloadReady');
+
+  // Crop DOM
+  const cropModal = document.getElementById('cropModal');
+  const cropModalTitle = document.getElementById('cropModalTitle');
+  const cropCanvas = document.getElementById('cropCanvas');
+  const cropCtx = cropCanvas.getContext('2d');
+  const zoomRange = document.getElementById('zoomRange');
+  const zoomVal = document.getElementById('zoomVal');
+  const cropCloseBtn = document.getElementById('cropCloseBtn');
+  const cropDeleteBtn = document.getElementById('cropDeleteBtn');
+  const cropReplaceInput = document.getElementById('cropReplaceInput');
+  const cropSaveBtn = document.getElementById('cropSaveBtn');
+
+  let tempCrop = { zoom: 1, panX: 0, panY: 0 };
+  let dragging = false;
+  let dragStart = { x: 0, y: 0, panX: 0, panY: 0 };
+
+  // 초기화: 시작 월 옵션 & 12개월 카드
+  MONTHS.forEach((m, i) => {
+    const opt = document.createElement('option');
+    opt.value = i; opt.textContent = m;
+    startMonthSelect.appendChild(opt);
+  });
+
+  function renderGrid() {
+    monthsGrid.innerHTML = '';
+    let count = 0;
+    slots.forEach((slot, i) => {
+      if (slot) count++;
+      const card = document.createElement('div');
+      card.className = 'month-card' + (slot ? ' has-img' : '');
+      const title = document.createElement('span');
+      title.className = 'month-name';
+      title.textContent = MONTHS[i];
+      const thumb = document.createElement('div');
+      thumb.className = 'month-thumb';
+      if (slot) {
+        const im = document.createElement('img');
+        im.src = slot.url;
+        im.alt = MONTHS[i];
+        thumb.appendChild(im);
+      } else {
+        thumb.textContent = '+';
+      }
+      card.appendChild(title);
+      card.appendChild(thumb);
+      card.addEventListener('click', () => {
+        if (slots[i]) {
+          openCropModal(i);
+        } else {
+          editingIndex = i;
+          singleFileInput.value = '';
+          singleFileInput.click();
+        }
+      });
+      monthsGrid.appendChild(card);
+    });
+    if (!isExporting && !isPreviewing) {
+      statusLine.textContent = `${count} / 12장 선택됨`;
+    }
+    drawIdleFrame();
+  }
+
+  function loadImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ img, url, zoom: 1, panX: 0, panY: 0 });
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  singleFileInput.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length || editingIndex < 0) return;
+    let idx = editingIndex;
+    for (const file of files) {
+      if (idx >= 12) break;
+      if (slots[idx]) URL.revokeObjectURL(slots[idx].url);
+      slots[idx] = await loadImageFile(file);
+      idx++;
+    }
+    singleFileInput.value = '';
+    renderGrid();
+  });
+
+  batchFileInput.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    let idx = parseInt(startMonthSelect.value, 10) || 0;
+    for (const file of files) {
+      if (idx >= 12) break;
+      if (slots[idx]) URL.revokeObjectURL(slots[idx].url);
+      slots[idx] = await loadImageFile(file);
+      idx++;
+    }
+    batchFileInput.value = '';
+    renderGrid();
+  });
+
+  audioFileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    stopSampleAudio();
+    selectedPresetId = null;
+    if (audioUrl && audioUrl.startsWith('blob:')) URL.revokeObjectURL(audioUrl);
+    audioFile = file;
+    audioUrl = URL.createObjectURL(file);
+    audioFileName.textContent = file.name;
+    renderPresets();
+  });
+
+  // 화면 전환
+  startBtn.addEventListener('click', () => {
+    introScreen.classList.add('hidden');
+    editorScreen.classList.remove('hidden');
+    window.scrollTo(0, 0);
+    drawIdleFrame();
+  });
+  homeBtn.addEventListener('click', () => {
+    stopPreview();
+    editorScreen.classList.add('hidden');
+    introScreen.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  filmTitleInput.addEventListener('input', () => {
+    if (!isPreviewing && !isExporting) drawIdleFrame();
+  });
+
+  // 5:4 크롭 모달
+  function openCropModal(idx) {
+    editingIndex = idx;
+    const slot = slots[idx];
+    tempCrop = { zoom: slot.zoom, panX: slot.panX, panY: slot.panY };
+    zoomRange.value = tempCrop.zoom;
+    zoomVal.textContent = tempCrop.zoom.toFixed(1) + 'x';
+    cropModalTitle.textContent = `${MONTHS[idx]} · 5:4 크롭`;
+    cropModal.classList.remove('hidden');
+    drawCropCanvas();
+  }
+
+  function drawImageCover(targetCtx, img, x, y, w, h, zoom, panX, panY) {
+    const imgRatio = img.width / img.height;
+    const boxRatio = w / h;
+    let baseW, baseH;
+    if (imgRatio > boxRatio) {
+      baseH = h;
+      baseW = h * imgRatio;
+    } else {
+      baseW = w;
+      baseH = w / imgRatio;
+    }
+    const drawW = baseW * zoom;
+    const drawH = baseH * zoom;
+    const maxOffsetX = Math.max(0, (drawW - w) / 2);
+    const maxOffsetY = Math.max(0, (drawH - h) / 2);
+    const dx = x + (w - drawW) / 2 + panX * maxOffsetX;
+    const dy = y + (h - drawH) / 2 + panY * maxOffsetY;
+    targetCtx.drawImage(img, dx, dy, drawW, drawH);
+  }
+
+  function drawCropCanvas() {
+    const slot = slots[editingIndex];
+    if (!slot) return;
+    const w = cropCanvas.width, h = cropCanvas.height;
+    cropCtx.fillStyle = '#000';
+    cropCtx.fillRect(0, 0, w, h);
+    drawImageCover(cropCtx, slot.img, 0, 0, w, h, tempCrop.zoom, tempCrop.panX, tempCrop.panY);
+    // 3분할 가이드라인
+    cropCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+    cropCtx.lineWidth = 1;
+    cropCtx.beginPath();
+    cropCtx.moveTo(w / 3, 0); cropCtx.lineTo(w / 3, h);
+    cropCtx.moveTo((w * 2) / 3, 0); cropCtx.lineTo((w * 2) / 3, h);
+    cropCtx.moveTo(0, h / 3); cropCtx.lineTo(w, h / 3);
+    cropCtx.moveTo(0, (h * 2) / 3); cropCtx.lineTo(w, (h * 2) / 3);
+    cropCtx.stroke();
+  }
+
+  zoomRange.addEventListener('input', () => {
+    tempCrop.zoom = parseFloat(zoomRange.value);
+    zoomVal.textContent = tempCrop.zoom.toFixed(1) + 'x';
+    drawCropCanvas();
+  });
+
+  function pointerPos(ev) {
+    const rect = cropCanvas.getBoundingClientRect();
+    const t = ev.touches ? ev.touches[0] : ev;
+    return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+  }
+  const onDown = (ev) => {
+    dragging = true;
+    const p = pointerPos(ev);
+    dragStart = { x: p.x, y: p.y, panX: tempCrop.panX, panY: tempCrop.panY };
+  };
+  const onMove = (ev) => {
+    if (!dragging) return;
+    ev.preventDefault();
+    const p = pointerPos(ev);
+    const dx = (p.x - dragStart.x) / 140;
+    const dy = (p.y - dragStart.y) / 140;
+    tempCrop.panX = Math.max(-1, Math.min(1, dragStart.panX + dx));
+    tempCrop.panY = Math.max(-1, Math.min(1, dragStart.panY + dy));
+    drawCropCanvas();
+  };
+  const onUp = () => { dragging = false; };
+
+  cropCanvas.addEventListener('mousedown', onDown);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  cropCanvas.addEventListener('touchstart', onDown, { passive: true });
+  cropCanvas.addEventListener('touchmove', onMove, { passive: false });
+  cropCanvas.addEventListener('touchend', onUp);
+
+  cropCloseBtn.addEventListener('click', () => cropModal.classList.add('hidden'));
+  cropSaveBtn.addEventListener('click', () => {
+    if (editingIndex >= 0 && slots[editingIndex]) {
+      slots[editingIndex].zoom = tempCrop.zoom;
+      slots[editingIndex].panX = tempCrop.panX;
+      slots[editingIndex].panY = tempCrop.panY;
+    }
+    cropModal.classList.add('hidden');
+    drawIdleFrame();
+  });
+  cropDeleteBtn.addEventListener('click', () => {
+    if (editingIndex >= 0 && slots[editingIndex]) {
+      URL.revokeObjectURL(slots[editingIndex].url);
+      slots[editingIndex] = null;
+    }
+    cropModal.classList.add('hidden');
+    renderGrid();
+  });
+  cropReplaceInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file || editingIndex < 0) return;
+    if (slots[editingIndex]) URL.revokeObjectURL(slots[editingIndex].url);
+    slots[editingIndex] = await loadImageFile(file);
+    tempCrop = { zoom: 1, panX: 0, panY: 0 };
+    zoomRange.value = 1; zoomVal.textContent = '1.0x';
+    drawCropCanvas();
+    renderGrid();
+  });
+
+  // ================= 필름 렌더링 엔진 (720x1280 · 무한 드로스테 줌) =================
+  const DW = 756, DH = 604, DR = 0.12;
+  const ANCHORS = [
+    [0.73, 0.72], [0.25, 0.69], [0.69, 0.78], [0.24, 0.29],
+    [0.76, 0.32], [0.25, 0.75], [0.72, 0.27], [0.78, 0.70],
+    [0.24, 0.76], [0.73, 0.77], [0.22, 0.30], [0.72, 0.72]
+  ];
+  const makeOffCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const stageCanvas = makeOffCanvas(DW, DH);
+  const stageCtx = stageCanvas.getContext('2d');
+  let scenes = [];
+  let sceneKey = '';
+
+  // 시드 기반 8프레임 필름 그레인
+  const grainFrames = Array.from({ length: 8 }, (_, j) => {
+    const a = makeOffCanvas(360, 302);
+    const x = a.getContext('2d');
+    const d = x.createImageData(360, 302);
+    let seed = j + 1;
+    for (let i = 0; i < d.data.length; i += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const v = seed >>> 24;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v < 128 ? 0 : 255;
+      d.data[i + 3] = Math.round(Math.abs(v - 128) * 0.12);
+    }
+    x.putImageData(d, 0, 0);
+    return a;
+  });
+
+  function prepareScenes() {
+    const key = slots.map(s => (s ? `${s.url}:${s.zoom}:${s.panX}:${s.panY}` : '')).join('|');
+    if (key === sceneKey && scenes.length === 12) return;
+    sceneKey = key;
+
+    const bases = slots.map((slot, i) => {
+      const a = makeOffCanvas(DW, DH);
+      const x = a.getContext('2d');
+      x.fillStyle = '#1b1816';
+      x.fillRect(0, 0, DW, DH);
+      if (slot) {
+        drawImageCover(x, slot.img, 0, 0, DW, DH, slot.zoom, slot.panX, slot.panY);
+      } else {
+        x.strokeStyle = 'rgba(245, 241, 234, 0.18)';
+        x.lineWidth = 2;
+        x.strokeRect(24, 24, DW - 48, DH - 48);
+        x.fillStyle = '#8b837b';
+        x.font = '700 32px "JetBrains Mono", monospace';
+        x.textAlign = 'center';
+        x.textBaseline = 'middle';
+        x.fillText(MONTHS[i], DW / 2, DH / 2);
+      }
+      return a;
+    });
+
+    function buildNested(i, depth) {
+      const a = makeOffCanvas(DW, DH);
+      const x = a.getContext('2d');
+      x.drawImage(bases[i], 0, 0);
+      if (depth > 0) {
+        const [ax, ay] = ANCHORS[i];
+        const nw = Math.round(DW * DR);
+        const nh = Math.round(DH * DR);
+        x.drawImage(
+          buildNested((i + 11) % 12, depth - 1),
+          Math.round(ax * DW - nw / 2),
+          Math.round(ay * DH - nh / 2),
+          nw,
+          nh
+        );
+      }
+      return a;
+    }
+
+    scenes = MONTHS.map((_, i) => buildNested(i, 3));
+  }
+
+  function getActiveSlides() {
+    const list = [];
+    slots.forEach((slot, idx) => {
+      if (slot) list.push({ slot, monthIndex: idx });
+    });
+    return list;
+  }
+
+  function renderFilmFrame(tSec) {
+    const W = 720, H = 1280;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, W, H);
+
+    const slides = getActiveSlides();
+    if (!slides.length) {
+      ctx.fillStyle = '#141414';
+      ctx.fillRect(24, 338, W - 48, 604);
+      ctx.fillStyle = '#756f68';
+      ctx.font = '500 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ADD PHOTOS (JAN - DEC)', W / 2, H / 2);
+      return;
+    }
+
+    prepareScenes();
+
+    // 18초 · 초당 8프레임 필름 스톱모션 감성 (총 144스텝, 달마다 12스텝)
+    const f = Math.min(143, Math.max(0, Math.floor(tSec * 8 + 1e-7)));
+    const i = Math.floor(f / 12);
+    const j = (i + 1) % 12;
+    const k = f % 12;
+    const u = k / 12;
+
+    const z = Math.exp(Math.log(1 / DR) * (1 - u));
+    const q = (z - 1) / (1 / DR - 1);
+    const ax = ANCHORS[j][0] * DW;
+    const ay = ANCHORS[j][1] * DH;
+    const tx = q * (DW / 2 - ax / DR);
+    const ty = q * (DH / 2 - ay / DR);
+    const cx = z * ax + tx;
+    const cy = z * ay + ty;
+
+    stageCtx.setTransform(1, 0, 0, 1, 0, 0);
+    stageCtx.fillStyle = '#000000';
+    stageCtx.fillRect(0, 0, DW, DH);
+    stageCtx.drawImage(scenes[j], tx, ty, DW * z, DH * z);
+    stageCtx.drawImage(
+      scenes[i],
+      cx - (z * DR * DW) / 2,
+      cy - (z * DR * DH) / 2,
+      DW * z * DR,
+      DH * z * DR
+    );
+
+    // 8mm 게이트 흔들림 + 필름 톤 + 그레인
+    ctx.save();
+    ctx.translate(
+      360 + 2.4 * Math.sin(tSec * 2.3) + 0.7 * Math.sin(tSec * 5.1),
+      640 + 1.8 * Math.cos(tSec * 1.9)
+    );
+    ctx.rotate(0.0022 * Math.sin(tSec * 2.1));
+    ctx.scale(1.008, 1.008);
+    ctx.beginPath();
+    ctx.rect(-360, -302, 720, 604);
+    ctx.clip();
+    ctx.filter = 'contrast(1.055) brightness(1.025) saturate(1.035)';
+    ctx.drawImage(stageCanvas, -378, -302);
+    ctx.filter = 'none';
+    ctx.drawImage(grainFrames[f % 8], -360, -302, 720, 604);
+    ctx.restore();
+
+    // 상단 타이틀 문구
+    const titleText = (filmTitleInput.value || '2026 RECAP').trim();
+    if (titleText) {
+      ctx.fillStyle = '#f5f1ea';
+      ctx.font = '600 26px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const chars = titleText.split('');
+      const spacing = 7;
+      const totalW = chars.reduce((acc, c) => acc + ctx.measureText(c).width + spacing, -spacing);
+      let xPos = (W - totalW) / 2;
+      for (const ch of chars) {
+        const cw = ctx.measureText(ch).width;
+        ctx.fillText(ch, xPos + cw / 2, 276);
+        xPos += cw + spacing;
+      }
+    }
+
+    // 하단 현재 월 표시
+    const activeMonth = MONTHS[u < 0.5 ? i : j];
+    ctx.fillStyle = 'rgba(245, 241, 234, 0.72)';
+    ctx.font = '600 18px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(activeMonth, W / 2, 994);
+  }
+
+  function drawIdleFrame() {
+    renderFilmFrame(0);
+  }
+
+  // ================= 미리보기 =================
+  function stopPreview() {
+    isPreviewing = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (previewAudio) { previewAudio.pause(); previewAudio = null; }
+    previewBtn.textContent = '미리보기';
+    progressBar.style.width = '0%';
+    const count = getActiveSlides().length;
+    if (!isExporting) statusLine.textContent = `${count} / 12장 선택됨`;
+  }
+
+  previewBtn.addEventListener('click', () => {
+    if (isExporting) return;
+    if (isPreviewing) {
+      stopPreview();
+      drawIdleFrame();
+      return;
+    }
+    const slides = getActiveSlides();
+    if (!slides.length) {
+      statusLine.textContent = '사진을 먼저 1장 이상 넣어주세요!';
+      return;
+    }
+    stopSampleAudio();
+    isPreviewing = true;
+    previewBtn.textContent = '정지';
+    if (audioUrl) {
+      previewAudio = new Audio(audioUrl);
+      previewAudio.currentTime = 0;
+      previewAudio.play().catch(() => {});
+    }
+    const startTs = performance.now();
+    function tick(now) {
+      if (!isPreviewing) return;
+      const elapsed = (now - startTs) / 1000;
+      if (elapsed >= TOTAL_SEC) {
+        stopPreview();
+        drawIdleFrame();
+        return;
+      }
+      renderFilmFrame(elapsed);
+      const pct = Math.min(100, (elapsed / TOTAL_SEC) * 100);
+      progressBar.style.width = pct.toFixed(1) + '%';
+      statusLine.textContent = `미리보기 중 · ${elapsed.toFixed(1)}s / ${TOTAL_SEC}s`;
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  });
+
+  // ================= 영상 저장 (MediaRecorder · iOS 안전 모드) =================
+  exportBtn.addEventListener('click', async () => {
+    if (isExporting) return;
+    const slides = getActiveSlides();
+    if (!slides.length) {
+      statusLine.textContent = '사진을 먼저 1장 이상 넣어주세요!';
+      return;
+    }
+    stopPreview();
+    stopSampleAudio();
+    isExporting = true;
+    previewBtn.disabled = true;
+    exportBtn.disabled = true;
+    downloadReady.classList.add('hidden');
+    downloadReady.innerHTML = '';
+
+    let recAudioCtx = null;
+    let recAudioSource = null;
+    let stream = null;
+    let recorder = null;
+
+    try {
+      if (!window.MediaRecorder || typeof screenCanvas.captureStream !== 'function') {
+        throw new Error('이 화면에서는 영상 녹화가 지원되지 않습니다. 사파리 웹 링크로 열어 저장해 주세요.');
+      }
+
+      // 8fps 필름 연출에 맞춘 16fps 녹화 (iOS 메모리/부하 최소화)
+      stream = screenCanvas.captureStream(16);
+
+      // Safari(아이폰 포함)에서도 오디오 트랙을 결합한다.
+      // fetch -> arrayBuffer -> decodeAudioData -> AudioBufferSourceNode -> MediaStreamDestination (실패 시 무음 폴백)
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (audioUrl && AudioCtx) {
+        try {
+          recAudioCtx = new AudioCtx();
+          // 사용자 탭(제스처) 안에서 오디오 컨텍스트를 먼저 깨워 둔다 (iOS Safari 자동재생 정책)
+          const resumePromise = recAudioCtx.state === 'suspended'
+            ? recAudioCtx.resume().catch(() => {})
+            : Promise.resolve();
+          const resp = await fetch(audioUrl);
+          if (!resp.ok) throw new Error('audio fetch failed: ' + resp.status);
+          const arrBuf = await resp.arrayBuffer();
+          const audioBuf = await new Promise((resolve, reject) => {
+            let settled = false;
+            const ok = (b) => { if (!settled) { settled = true; resolve(b); } };
+            const ng = (e) => { if (!settled) { settled = true; reject(e); } };
+            const ret = recAudioCtx.decodeAudioData(arrBuf, ok, ng);
+            if (ret && typeof ret.then === 'function') ret.then(ok, ng);
+          });
+          await resumePromise;
+          if (recAudioCtx.state === 'suspended') {
+            try { await recAudioCtx.resume(); } catch (_) {}
+          }
+          const dest = recAudioCtx.createMediaStreamDestination();
+          recAudioSource = recAudioCtx.createBufferSource();
+          recAudioSource.buffer = audioBuf;
+          recAudioSource.connect(dest);
+          dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        } catch (_) {
+          // 오디오 결합 실패 시 무음 영상으로 계속 진행
+          if (recAudioCtx) { try { recAudioCtx.close().catch(() => {}); } catch (__) {} recAudioCtx = null; }
+          recAudioSource = null;
+        }
+      }
+
+      const mimeCandidates = [
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+      const chunks = [];
+      recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2500000 })
+        : new MediaRecorder(stream);
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+
+      recorder.onerror = () => {
+        statusLine.textContent = '녹화 중 오류가 발생했습니다. 다시 시도해 주세요.';
+        isExporting = false;
+        previewBtn.disabled = false;
+        exportBtn.disabled = false;
+      };
+
+      recorder.onstop = () => {
+        if (recAudioSource) { try { recAudioSource.stop(); } catch (_) {} try { recAudioSource.disconnect(); } catch (_) {} recAudioSource = null; }
+        if (recAudioCtx) { recAudioCtx.close().catch(() => {}); recAudioCtx = null; }
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+
+        const blob = new Blob(chunks, { type: mimeType || 'video/mp4' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `goodbye-2026-recap.${ext}`;
+        a.className = 'download-link';
+        a.textContent = `📥 완성된 영상 저장하기 (.${ext})`;
+        downloadReady.appendChild(a);
+        downloadReady.classList.remove('hidden');
+
+        isExporting = false;
+        previewBtn.disabled = false;
+        exportBtn.disabled = false;
+        progressBar.style.width = '100%';
+        statusLine.textContent = `완성! 아래 버튼을 눌러 .${ext} 파일을 저장해 주세요.`;
+        drawIdleFrame();
+      };
+
+      recorder.start(500);
+      if (recAudioSource) { try { recAudioSource.start(0); } catch (_) {} }
+      const startTs = performance.now();
+      function recTick(now) {
+        if (!isExporting) return;
+        const elapsed = (now - startTs) / 1000;
+        if (elapsed >= TOTAL_SEC) {
+          renderFilmFrame(TOTAL_SEC - 0.01);
+          if (recorder && recorder.state !== 'inactive') recorder.stop();
+          return;
+        }
+        renderFilmFrame(elapsed);
+        const pct = Math.min(100, (elapsed / TOTAL_SEC) * 100);
+        progressBar.style.width = pct.toFixed(1) + '%';
+        statusLine.textContent = `영상 만드는 중... ${Math.round(pct)}%`;
+        requestAnimationFrame(recTick);
+      }
+      requestAnimationFrame(recTick);
+    } catch (err) {
+      if (recAudioSource) { try { recAudioSource.stop(); } catch (_) {} try { recAudioSource.disconnect(); } catch (_) {} recAudioSource = null; }
+      if (recAudioCtx) { recAudioCtx.close().catch(() => {}); }
+      if (stream) { stream.getTracks().forEach(t => t.stop()); }
+      isExporting = false;
+      previewBtn.disabled = false;
+      exportBtn.disabled = false;
+      statusLine.textContent = err && err.message ? err.message : '영상 저장 중 오류가 발생했습니다.';
+    }
+  });
+
+  renderGrid();
+})();
+</script>
+</body>
+</html>
