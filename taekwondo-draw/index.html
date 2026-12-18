@@ -224,6 +224,12 @@ var S = {
   tech: null,
   strikeX: 0,
   hitPoint: {x:0,y:0},
+  combo: [],
+  finisher: null,
+  INTRO: 320, T_FIN_START: 0, T_FIN: 0, T_SHATTER: 0, T_REVEAL: 0,
+  hitCount: 0, nextHit: 0,
+  hitFlashes: [], craters: [],
+  wallJolt: 0, wallJoltT: 999, damage: 0, hitCounter: null,
   complete: false,
   doneShown: false,
   wallIntact: true,
@@ -240,13 +246,13 @@ var S = {
   time: 0
 };
 var L = null;
-var IMPACT = 400, CRACK = 170, SHATTER = IMPACT + CRACK, REVEAL = SHATTER + 150;
-var REBUILD_DUR = 440, RETURN_START = REVEAL, RETURN_DUR = 430;
-var JUMP_START = 240, JUMP_DUR = 470, JUMP_H = 0.17;
-var SHOUTS = ['얍!','핫!','받아랏!','에잇!'];
+var REBUILD_DUR = 440, RETURN_DUR = 430;
+var JUMP_H = 0.17;
+var SHOUTS = ['얍!','핫!','받아랏!','에잇!','타앗!'];
 
 // ---------- 포즈 & 기술 ----------
 var P_IDLE = {lean:4, hipH:0.40, armF:[52,122], armB:[-22,72], legF:[22,-8], legB:[-22,-4], mouth:0.15, brow:0, jump:0};
+var P_GUARD = {lean:8, hipH:0.388, armF:[38,112], armB:[16,96], legF:[30,-8], legB:[-28,-10], mouth:0.4, brow:0.6, jump:0};
 
 var TECHS = {
   punch: {id:'punch', name:'정권 지르기', emoji:'👊', kind:'punch',
@@ -332,51 +338,73 @@ function kin(pose, cx, groundY, ch){
   return {hipX:hipX, hipY:hipY, neck:neck, shF:shF, shB:shB, hipF:hipF, hipB:hipB, legF:legF, legB:legB, armF:armF, armB:armB, head:head, lean:lean};
 }
 
-function jumpAt(T){
-  var u = clamp((T - JUMP_START)/JUMP_DUR, 0, 1);
-  return JUMP_H*Math.sin(Math.PI*u);
-}
-
-function getStrike(techId){
+function getStrike(techId, targetFrac){
   var tech = TECHS[techId];
-  var sp = mixPose(tech.strike, tech.strike, 0);
-  if (tech.id === 'jump') sp.jump = jumpAt(IMPACT);
-  var k = kin(sp, 0, L.groundY, L.ch);
+  var k = kin(tech.strike, 0, L.groundY, L.ch);
   var tip = tech.kind==='punch' ? k.armF.p2 : k.legF.p2;
   var tipX = tip.x;
   var tipH = L.groundY - tip.y;
-  var targetX = L.wallX + L.wallW*0.05;
+  var tf = (targetFrac == null) ? 0.05 : targetFrac;
+  var targetX = L.wallX + L.wallW*tf;
   var strikeX = targetX - tipX;
-  return {strikeX:strikeX, hitPoint:{x:targetX, y:L.groundY - tipH}};
+  var hy = clamp(L.groundY - tipH, L.wallY + L.wallH*0.08, L.groundY - L.wallH*0.06);
+  return {strikeX:strikeX, hitPoint:{x:targetX, y:hy}};
 }
 
 function charState(T){
-  var cur = S.tech;
-  var idleX = L.idleX;
-  if (!cur || T < 0) return {pose:idlePose(), x:idleX};
-  var wind = cur.wind, strike = cur.strike;
-  var pose, x = idleX, strikeX = S.strikeX;
-  if (T < 140) {
-    var u0 = easeOutCubic(T/140);
-    pose = mixPose(P_IDLE, wind, u0); x = idleX;
-  } else if (T < 270) {
-    pose = mixPose(wind, wind, 0);
-    var u1 = easeInOutCubic((T-130)/230);
-    x = lerp(idleX, strikeX, u1);
-  } else if (T < IMPACT) {
-    var u2 = easeOutCubic((T-270)/(IMPACT-270));
-    pose = mixPose(wind, strike, u2);
-    var ux = easeInOutCubic((T-130)/230);
-    x = lerp(idleX, strikeX, ux);
-  } else if (T < RETURN_START) {
-    pose = mixPose(strike, strike, 0); x = strikeX;
-  } else {
-    var u3 = easeInOutCubic((T-RETURN_START)/RETURN_DUR);
-    pose = mixPose(strike, P_IDLE, u3);
-    x = lerp(strikeX, idleX, u3);
+  var idleX = L.idleX, ch = L.ch;
+  if (S.phase !== 'attack' && S.phase !== 'result') return {pose:idlePose(), x:idleX};
+  if (!S.combo.length || !S.finisher) return {pose:idlePose(), x:idleX};
+  var combo = S.combo, N = combo.length;
+  if (T < S.INTRO){
+    var c0 = combo[0];
+    var ui = easeOutCubic(clamp(T/S.INTRO, 0, 1));
+    return {pose: mixPose(idlePose(), P_GUARD, ui), x: lerp(idleX, c0.strikeX - ch*0.10, ui)};
   }
-  if (cur.id === 'jump') pose.jump = jumpAt(T);
-  return {pose:pose, x:x};
+  for (var i=0;i<N;i++){
+    var h = combo[i];
+    if (T < h.start + h.dur || (i === N-1 && T < S.T_FIN_START)){
+      var tech = TECHS[h.techId];
+      var w = clamp((T - h.start)/h.dur, 0, 1);
+      var pose, x;
+      if (w < 0.40){
+        var u1 = easeOutCubic(w/0.40);
+        pose = mixPose(P_GUARD, tech.wind, u1);
+        x = h.strikeX - ch*0.10;
+      } else if (w < 0.60){
+        var u2 = easeInOutCubic((w-0.40)/0.20);
+        pose = mixPose(tech.wind, tech.strike, u2);
+        x = lerp(h.strikeX - ch*0.10, h.strikeX, u2);
+      } else if (w < 0.80){
+        pose = mixPose(tech.strike, tech.strike, 0);
+        x = h.strikeX;
+      } else {
+        var u3 = easeOutCubic((w-0.80)/0.20);
+        pose = mixPose(tech.strike, P_GUARD, u3);
+        x = lerp(h.strikeX, h.strikeX - ch*0.10, u3);
+      }
+      if (tech.id === 'jump') pose.jump = JUMP_H*Math.sin(Math.PI*clamp((w-0.10)/0.85, 0, 1));
+      return {pose:pose, x:x};
+    }
+  }
+  var fin = S.finisher, ft = TECHS[fin.techId];
+  var FT0 = S.T_FIN - 130;
+  if (T < FT0){
+    var uf = easeOutCubic(clamp((T - S.T_FIN_START)/Math.max(1, FT0 - S.T_FIN_START), 0, 1));
+    var poseF = mixPose(P_GUARD, ft.wind, uf);
+    var xF = lerp(fin.strikeX - ch*0.10, fin.strikeX - ch*0.20, uf) + Math.sin(S.time*0.055)*ch*0.004*uf;
+    return {pose:poseF, x:xF};
+  }
+  if (T < S.T_FIN){
+    var us = easeInOutCubic(clamp((T - FT0)/(S.T_FIN - FT0), 0, 1));
+    var poseS = mixPose(ft.wind, ft.strike, us);
+    var xS = lerp(fin.strikeX - ch*0.20, fin.strikeX, us);
+    if (ft.id === 'jump') poseS.jump = JUMP_H*1.1*Math.sin(Math.PI*clamp(us,0,1));
+    return {pose:poseS, x:xS};
+  }
+  if (T < S.T_REVEAL) return {pose: mixPose(ft.strike, ft.strike, 0), x: fin.strikeX};
+  var ure = easeInOutCubic(clamp((T - S.T_REVEAL)/RETURN_DUR, 0, 1));
+  return {pose: mixPose(ft.strike, P_IDLE, ure), x: lerp(fin.strikeX, idleX, ure)};
 }
 
 // ---------- 벽 ----------
@@ -393,25 +421,70 @@ var WALL_BRICKS = (function(){
   return list;
 })();
 
-function makeCracks(p){
-  var lines = [], n = 7;
-  for (var i=0;i<n;i++){
-    var a = rnd(-1.05, 1.05);
-    var x = p.x, y = p.y;
+function addCracks(p, power, count){
+  for (var i=0;i<count;i++){
+    var a = rnd(0, Math.PI*2);
+    var x = p.x + rnd(-6,6), y = p.y + rnd(-6,6);
     var pts = [{x:x,y:y}];
     var segs = 3 + Math.floor(Math.random()*3);
-    var total = L.wallW * rnd(0.28, 0.72);
+    var total = Math.max(4, L.wallW * rnd(0.12, 0.32) * power);
+    var step = total/segs;
     for (var s=0;s<segs;s++){
-      a += rnd(-0.28, 0.28);
-      var step = total/segs;
+      a += rnd(-0.35, 0.35);
       x += Math.cos(a)*step; y += Math.sin(a)*step;
       x = clamp(x, L.wallX+4, L.wallX+L.wallW-4);
       y = clamp(y, L.wallY+4, L.groundY-4);
       pts.push({x:x,y:y});
     }
-    lines.push(pts);
+    var w = Math.max(2.4, L.wallW*0.011) * (0.8 + 0.5*power) * rnd(0.85,1.25);
+    S.crackLines.push({pts:pts, w:w});
+    if (pts.length > 3 && Math.random() < 0.72){
+      var bp = pts[1 + Math.floor(Math.random()*(pts.length-2))];
+      var ba = a + rnd(0.5, 1.1) * (Math.random()<0.5?1:-1);
+      var bpts = [{x:bp.x, y:bp.y}];
+      var btotal = Math.max(3, total * rnd(0.3, 0.55)), bstep = btotal/2;
+      var bx = bp.x, by = bp.y;
+      for (var t=0;t<2;t++){
+        ba += rnd(-0.3,0.3);
+        bx = clamp(bx + Math.cos(ba)*bstep, L.wallX+4, L.wallX+L.wallW-4);
+        by = clamp(by + Math.sin(ba)*bstep, L.wallY+4, L.groundY-4);
+        bpts.push({x:bx,y:by});
+      }
+      S.crackLines.push({pts:bpts, w:w*0.7});
+    }
   }
-  return lines;
+  // 타격이 쌓이면 화면 반대편까지 뻗는 큰 균열
+  if (power > 1.0 && Math.random() < 0.75){
+    var la = rnd(-0.75, 0.75);
+    var lx = p.x, ly = p.y;
+    var lpts = [{x:lx,y:ly}];
+    var lsegs = 5;
+    var ltotal = L.wallW * rnd(0.38, 0.68) * (power - 0.3);
+    var lstep = ltotal/lsegs;
+    for (var q=0;q<lsegs;q++){
+      la += rnd(-0.32, 0.32);
+      lx = clamp(lx + Math.cos(la)*lstep, L.wallX+4, L.wallX+L.wallW-4);
+      ly = clamp(ly + Math.sin(la)*lstep, L.wallY+4, L.groundY-4);
+      lpts.push({x:lx, y:ly});
+    }
+    S.crackLines.push({pts:lpts, w: Math.max(3, L.wallW*0.013)*(0.7+0.4*power)});
+  }
+  if (S.crackLines.length > 260) S.crackLines.splice(0, S.crackLines.length - 260);
+}
+
+function drawCraters(){
+  if (!S.craters.length) return;
+  ctx.save();
+  for (var i=0;i<S.craters.length;i++){
+    var c = S.craters[i];
+    var g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
+    g.addColorStop(0,'rgba(70,25,5,0.55)');
+    g.addColorStop(0.55,'rgba(110,45,10,0.28)');
+    g.addColorStop(1,'rgba(120,50,10,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
 }
 
 function drawEmblem(cx, cy, r){
@@ -430,18 +503,18 @@ function drawEmblem(cx, cy, r){
 function drawCracks(){
   if (!S.crackLines.length) return;
   ctx.save();
-  ctx.strokeStyle = '#5a2410'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  ctx.lineWidth = Math.max(2.5, L.wallW*0.012);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   for (var i=0;i<S.crackLines.length;i++){
-    var pts = S.crackLines[i];
+    var c = S.crackLines[i], pts = c.pts;
+    ctx.strokeStyle = '#4a1c08'; ctx.lineWidth = c.w;
     ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
     for (var j=1;j<pts.length;j++) ctx.lineTo(pts[j].x, pts[j].y);
     ctx.stroke();
   }
   ctx.strokeStyle = 'rgba(255,255,255,.55)';
-  ctx.lineWidth = Math.max(1.5, L.wallW*0.005);
   for (var k=0;k<S.crackLines.length;k++){
-    var p2 = S.crackLines[k];
+    var p2 = S.crackLines[k].pts;
+    ctx.lineWidth = Math.max(1.2, S.crackLines[k].w*0.35);
     ctx.beginPath(); ctx.moveTo(p2[0].x, p2[0].y+2);
     for (var m=1;m<p2.length;m++) ctx.lineTo(p2[m].x, p2[m].y+2);
     ctx.stroke();
@@ -449,13 +522,19 @@ function drawCracks(){
   ctx.restore();
 }
 
-function drawWall(offset, cracked){
+function drawWall(offset, cracked, jk){
   var wallX=L.wallX, wallY=L.wallY, wallW=L.wallW, wallH=L.wallH, groundY=L.groundY, W=L.W;
   ctx.save();
-  if (offset) {
-    ctx.beginPath(); ctx.rect(0,0,W,groundY); ctx.clip();
-    ctx.translate(0, offset);
+  ctx.beginPath(); ctx.rect(0,0,W,groundY); ctx.clip();
+  if (jk) {
+    var wcx = wallX + wallW/2;
+    ctx.translate(wcx, groundY);
+    ctx.rotate(-jk*0.020);
+    ctx.scale(1 - jk*0.014, 1 + jk*0.010);
+    ctx.translate(-wcx, -groundY);
+    ctx.translate(-jk*wallW*0.032, jk*wallH*0.006);
   }
+  if (offset) ctx.translate(0, offset);
   ctx.fillStyle='rgba(120,70,20,.20)';
   ctx.beginPath(); ctx.ellipse(wallX+wallW/2, groundY+wallH*0.02, wallW*0.56, wallH*0.06, 0, 0, Math.PI*2); ctx.fill();
   var g = Math.max(2.5, wallW*0.012);
@@ -475,7 +554,7 @@ function drawWall(offset, cracked){
     ctx.beginPath(); ctx.roundRect(x+w*0.06, y+h*0.72, w*0.88, h*0.16, 3); ctx.fill();
   }
   drawEmblem(wallX+wallW/2, wallY+wallH*0.42, Math.min(wallW*0.17, wallH*0.19));
-  if (cracked) drawCracks();
+  if (cracked) { drawCraters(); drawCracks(); }
   ctx.restore();
 }
 
@@ -621,6 +700,21 @@ function playImpact(){
   playTone(85, 0.36, {type:'triangle', slideTo:30, vol:0.5});
   playNoise(0.32, {type:'lowpass', f0:1800, f1:120, vol:0.8});
   playNoise(0.05, {type:'highpass', f0:4000, vol:0.35});
+}
+function playHit(i, N, power){
+  var ratio = i / Math.max(1, N-1);
+  var pitch = Math.pow(1.055, i);
+  playTone(150*pitch, 0.15, {type:'sine', slideTo: Math.max(30, 55*pitch), vol: 0.5 + 0.2*ratio});
+  playTone(300*pitch, 0.09, {type:'triangle', slideTo: Math.max(40, 120*pitch), vol: 0.16 + 0.08*ratio});
+  playNoise(0.11, {type:'lowpass', f0: 1400*pitch, f1: 280, vol: 0.42 + 0.22*ratio});
+  playNoise(0.035, {type:'highpass', f0: 3000 + 180*i, vol: 0.22});
+  playTone(430*pitch, 0.07, {type:'triangle', vol: 0.08 + 0.04*ratio, attack:0.004});
+}
+function playRiser(){
+  playTone(180, 0.48, {type:'sawtooth', slideTo: 760, vol: 0.11, attack:0.08});
+  playNoise(0.46, {type:'bandpass', f0: 280, f1: 2400, q: 1.6, vol: 0.24, attack:0.12});
+  playTone(82, 0.11, {type:'sine', slideTo: 44, vol: 0.5, when: 0.05});
+  playTone(82, 0.11, {type:'sine', slideTo: 44, vol: 0.58, when: 0.25});
 }
 function playCrumble(){
   for (var i=0;i<6;i++){
@@ -901,34 +995,92 @@ function drawReveal(t){
   ctx.restore();
 }
 
-function drawImpactFx(){
-  if (S.phase !== 'attack' && S.phase !== 'result') return;
-  var T = (S.phase === 'attack') ? S.attackT : REVEAL + S.phaseT;
-  var dt = T - IMPACT;
-  if (dt < 0 || dt > 320) return;
-  var u = clamp(dt/320, 0, 1);
-  var p = S.hitPoint;
-  var alpha = Math.pow(1-u, 1.2);
-  var R = L.ch*0.62*(0.45 + easeOutCubic(u)*0.9);
-  ctx.save();
-  ctx.translate(p.x, p.y); ctx.rotate(-0.15);
-  ctx.globalAlpha = alpha;
-  drawStar(R, R*0.52, 10, '#ffd93b');
-  drawStar(R*0.72, R*0.34, 10, '#fff7c2');
-  ctx.globalAlpha = alpha*0.8;
-  drawStar(R*0.45, R*0.20, 10, '#ffffff');
-  ctx.restore();
-  ctx.save();
-  ctx.globalAlpha = 0.5*(1-u);
-  ctx.strokeStyle='#ffffff'; ctx.lineWidth = Math.max(3, L.ch*0.03*(1-u));
-  ctx.beginPath(); ctx.arc(p.x, p.y, L.ch*0.15 + u*L.ch*0.75, 0, Math.PI*2); ctx.stroke();
-  ctx.restore();
+function drawHitFlashes(){
+  for (var i=0;i<S.hitFlashes.length;i++){
+    var f = S.hitFlashes[i];
+    var u = clamp(f.t/f.life, 0, 1);
+    var alpha = Math.pow(1-u, 1.2);
+    var R = L.ch*0.46*f.scale*(0.45 + easeOutCubic(u)*0.95);
+    ctx.save();
+    ctx.translate(f.x, f.y); ctx.rotate(f.rot||-0.15);
+    ctx.globalAlpha = alpha;
+    drawStar(R, R*0.50, f.big?12:8, f.big? '#ff7a3d' : '#ffd93b');
+    drawStar(R*0.72, R*0.32, f.big?12:8, '#fff7c2');
+    ctx.globalAlpha = alpha*0.85;
+    drawStar(R*0.44, R*0.19, f.big?12:8, '#ffffff');
+    ctx.restore();
+    if (f.big){
+      ctx.save();
+      ctx.globalAlpha = 0.55*(1-u);
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth = Math.max(3, L.ch*0.035*(1-u));
+      ctx.beginPath(); ctx.arc(f.x, f.y, L.ch*0.2 + u*L.ch*1.0, 0, Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+  }
 }
 
-function drawShoutBubble(text, hx, hy, t){
+function drawHitHud(){
+  if (S.phase !== 'attack') return;
+  var wallCX = L.wallCX, ch = L.ch;
+  if (S.hitCounter){
+    var hc = S.hitCounter;
+    var n = hc.n;
+    var age = hc.t;
+    if (age < 700){
+      var pop = easeOutBack(clamp(age/140, 0, 1));
+      var fade = clamp((700-age)/250, 0, 1);
+      var fs = Math.min(L.wallH*0.24, L.wallW*0.20) * (n >= 10 ? 1.12 : 1);
+      var col = n >= 10 ? '#ff3b1f' : (n >= 5 ? '#ff7a1c' : '#ff9f1c');
+      var txt = n + ' HIT' + (n >= 10 ? '!!' : '!');
+      var extra = age < 200 ? (1-age/200)*0.12 : 0;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.translate(wallCX, L.wallY + L.wallH*0.14);
+      if (n >= 10) ctx.rotate(-0.04);
+      ctx.scale(0.6 + 0.4*pop + extra, 0.6 + 0.4*pop + extra);
+      ctx.font = fs + 'px BlackHanSans, Jua, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#1e2a5a'; ctx.lineWidth = fs*0.22; ctx.strokeText(txt, 0, 0);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = fs*0.11; ctx.strokeText(txt, 0, 0);
+      ctx.fillStyle = col; ctx.fillText(txt, 0, 0);
+      // 균열 게이지
+      var gw = Math.min(L.wallW*0.72, 420), gh = Math.max(8, ch*0.035);
+      var gx = -gw/2, gy = fs*0.62;
+      ctx.fillStyle='rgba(30,42,90,.25)';
+      ctx.beginPath(); ctx.roundRect(gx-3, gy-3, gw+6, gh+6, (gh+6)/2); ctx.fill();
+      ctx.fillStyle='#fff';
+      ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, gh/2); ctx.fill();
+      var frac = clamp(n / Math.max(1, S.combo.length), 0, 1);
+      var gg = ctx.createLinearGradient(gx, 0, gx+gw, 0);
+      gg.addColorStop(0,'#ffd93b'); gg.addColorStop(0.6,'#ff7a1c'); gg.addColorStop(1,'#ff2d1a');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.roundRect(gx, gy, Math.max(gh, gw*frac), gh, gh/2); ctx.fill();
+      ctx.restore();
+    }
+  }
+  if (S.flags.finStart && S.attackT < S.T_FIN){
+    var u = clamp((S.attackT - S.T_FIN_START)/Math.max(1,(S.T_FIN - S.T_FIN_START)), 0, 1);
+    var pulse = 1 + Math.sin(S.time*0.045)*0.07;
+    var fs2 = Math.min(L.wallH*0.20, L.wallW*0.16);
+    var txt2 = '마지막 한 방!!';
+    var sc = pulse*(0.8 + 0.3*easeOutBack(clamp(u*4,0,1)));
+    ctx.save();
+    ctx.translate(wallCX, L.wallY + L.wallH*0.14);
+    ctx.scale(sc, sc);
+    ctx.globalAlpha = 0.78 + 0.22*Math.sin(S.time*0.04);
+    ctx.font = fs2 + 'px BlackHanSans, Jua, sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
+    ctx.strokeStyle='#1e2a5a'; ctx.lineWidth=fs2*0.22; ctx.strokeText(txt2,0,0);
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=fs2*0.11; ctx.strokeText(txt2,0,0);
+    ctx.fillStyle = '#ff2d1a'; ctx.fillText(txt2,0,0);
+    ctx.restore();
+  }
+}
+
+function drawShoutBubble(text, hx, hy, t, big){
   var ch = L.ch;
-  var size = Math.max(14, ch*0.17);
-  var bx = hx + ch*0.02, by = hy - ch*0.30;
+  var size = Math.max(14, ch*(big ? 0.21 : 0.15));
+  var bx = hx + ch*0.02, by = hy - ch*(big ? 0.34 : 0.28);
   var pop = easeOutBack(clamp(t/120, 0, 1));
   ctx.save();
   ctx.translate(bx, by);
@@ -954,39 +1106,76 @@ function drawShoutBubble(text, hx, hy, t){
 function updateAttack(dt){
   S.attackT += dt;
   var T = S.attackT;
-  if (!S.flags.kiai && T >= 70){
-    S.flags.kiai = true; playKiai();
-    S.shout = {text: pick(SHOUTS), t: 0};
+  while (S.nextHit < S.combo.length && T >= S.combo[S.nextHit].impact){
+    doComboHit(S.nextHit);
+    S.nextHit++;
+  }
+  if (!S.flags.finStart && T >= S.T_FIN_START){
+    S.flags.finStart = true;
+    S.shout = {text:'으아아압!!', t:0, big:true};
+    S.hitCounter = null;
+    playRiser();
+    updateUI();
   }
   if (S.shout) S.shout.t += dt;
-  if (!S.flags.swing && T >= 275){ S.flags.swing = true; playWhoosh(); }
-  if (!S.flags.impact && T >= IMPACT){ S.flags.impact = true; doImpact(); }
-  if (!S.flags.shatter && T >= SHATTER){ S.flags.shatter = true; doShatter(); }
-  if (T >= REVEAL){ doReveal(); return; }
-  if (T > 130 && T < 360){
+  if (!S.flags.fin && T >= S.T_FIN){ S.flags.fin = true; doFinisherImpact(); }
+  if (!S.flags.shatter && T >= S.T_SHATTER){ S.flags.shatter = true; doShatter(); }
+  if (T >= S.T_REVEAL){ doReveal(); return; }
+  if (T < S.T_FIN){
     S.dashDustAcc += dt;
-    if (S.dashDustAcc > 28){ S.dashDustAcc = 0; spawnFootDust(); }
+    if (S.dashDustAcc > 150){ S.dashDustAcc = 0; spawnFootDust(); }
   }
 }
 
-function doImpact(){
-  var p = S.hitPoint, ch = L.ch;
-  S.shake = 560;
+function doComboHit(i){
+  var h = S.combo[i];
+  var p = h.hitPoint, ch = L.ch;
+  var N = S.combo.length;
+  var ratio = i / Math.max(1, N-1);
+  var power = 0.6 + 0.85*ratio;
+  S.hitPoint = p;
+  S.hitCount = i + 1;
   S.wallCracked = true;
-  S.crackLines = makeCracks(p);
-  spawnRing(p.x, p.y, ch*0.10, ch*2.6, 0.45, Math.max(3, ch*0.035), '#ffffff');
-  spawnDebris(p.x, p.y, 34, 1.0);
-  spawnDustAt(p.x, L.groundY, 6, L.wallW*0.25);
+  S.damage = Math.min(1, (i+1)/N);
+  addCracks(p, power, 2 + (i >= 3 ? 1 : 0) + (i >= 6 ? 1 : 0) + (i >= 9 ? 1 : 0));
+  S.craters.push({x:p.x, y:p.y, r: L.wallW*rnd(0.045, 0.08)*(0.7 + power*0.55)});
+  S.wallJolt = 0.65 + 0.55*ratio;
+  S.wallJoltT = 0;
+  S.shake = Math.max(S.shake, 70 + 110*ratio);
+  S.hitFlashes.push({x:p.x, y:p.y, t:0, life: 200, scale: 0.5 + 0.35*power, rot: rnd(-0.45, 0.45)});
+  spawnRing(p.x, p.y, ch*0.06, ch*1.9, 0.32, Math.max(2, ch*0.026*(0.8+power*0.4)), '#ffffff');
+  spawnDebris(p.x, p.y, 7 + Math.round(7*power), 0.55 + 0.5*power);
+  spawnDustAt(p.x, L.groundY, 2, L.wallW*0.10);
+  S.hitCounter = {n: i+1, t: 0};
+  S.shout = {text: pick(SHOUTS), t: 0, big: false};
+  playHit(i, N, power);
+  updateUI();
+}
+
+function doFinisherImpact(){
+  var p = S.finisher.hitPoint, ch = L.ch;
+  S.hitPoint = p;
+  S.shake = 620;
+  S.wallJolt = 1.45; S.wallJoltT = 0;
+  S.hitFlashes.push({x:p.x, y:p.y, t:0, life: 330, scale: 1.75, rot: -0.15, big: true});
+  spawnRing(p.x, p.y, ch*0.12, ch*3.2, 0.5, Math.max(3, ch*0.04), '#ffffff');
+  spawnRing(p.x, p.y, ch*0.08, ch*2.2, 0.42, Math.max(2, ch*0.028), '#ffd93b');
+  spawnDebris(p.x, p.y, 42, 1.25);
+  spawnDustAt(p.x, L.groundY, 8, L.wallW*0.30);
+  addCracks(p, 1.8, 6);
+  S.shout = {text:'으아아압!!', t:0, big:true};
   playImpact();
 }
 function doShatter(){
   shatterWall();
   playCrumble();
   var ch = L.ch;
+  var fp = S.finisher.hitPoint;
+  S.hitCounter = null;
   spawnDustAt(L.wallX + L.wallW*0.3, L.groundY, 8, L.wallW*0.3);
   spawnDustAt(L.wallX + L.wallW*0.7, L.groundY, 8, L.wallW*0.3);
-  spawnDebris(S.hitPoint.x + L.wallW*0.2, S.hitPoint.y, 26, 1.3);
-  S.shake = Math.max(S.shake, 260);
+  spawnDebris(fp.x + L.wallW*0.2, fp.y, 26, 1.3);
+  S.shake = Math.max(S.shake, 300);
 }
 function doReveal(){
   var num = S.pendingNum;
@@ -995,6 +1184,7 @@ function doReveal(){
   S.complete = (S.pool.length === 0);
   S.doneShown = false;
   S.wallCracked = false;
+  S.hitCounter = null; S.craters = []; S.crackLines = []; S.hitFlashes = []; S.shout = null;
   var cx = L.wallCX, cy = L.groundY - L.wallH*0.54;
   spawnConfetti(cx, cy);
   spawnSparks(cx, cy);
@@ -1059,6 +1249,13 @@ function updateFx(dt){
     if (rg.life > rg.maxLife){ S.rings.splice(q,1); continue; }
     rg.r += rg.vr*s;
   }
+  // 타격 플래시
+  for (var hf=S.hitFlashes.length-1; hf>=0; hf--){
+    S.hitFlashes[hf].t += dt;
+    if (S.hitFlashes[hf].t > S.hitFlashes[hf].life) S.hitFlashes.splice(hf,1);
+  }
+  if (S.hitCounter) S.hitCounter.t += dt;
+  if (S.wallJoltT < 999) S.wallJoltT += dt;
 }
 
 function startAttack(){
@@ -1066,17 +1263,41 @@ function startAttack(){
   ensureAudio();
   var idx = Math.floor(Math.random()*S.pool.length);
   S.pendingNum = S.pool.splice(idx, 1)[0];
-  var id;
-  if (S.mode === 'punch') id = 'punch';
-  else if (S.mode === 'kick') id = pick(KICK_IDS);
-  else id = pick(TECH_IDS);
-  S.tech = TECHS[id];
-  var st = getStrike(id);
-  S.strikeX = st.strikeX;
-  S.hitPoint = st.hitPoint;
-  S.crackLines = [];
+  var N, emoji, label, finId;
+  if (S.mode === 'punch'){ N = 12 + Math.floor(Math.random()*3); emoji='👊'; label='연속 정권'; finId='punch'; }
+  else if (S.mode === 'kick'){ N = 10 + Math.floor(Math.random()*3); emoji='🦵'; label='연속 발차기'; finId='jump'; }
+  else { N = 10 + Math.floor(Math.random()*5); emoji='🥋'; label='주먹·발차기'; finId = Math.random()<0.5 ? 'jump' : 'punch'; }
+  var hitDur = 2700/N;
+  S.INTRO = 320;
+  var t = S.INTRO;
+  S.combo = [];
+  for (var i=0;i<N;i++){
+    var tk;
+    if (S.mode === 'punch') tk = 'punch';
+    else if (S.mode === 'kick') tk = pick(['round','side','front','jump']);
+    else tk = pick(TECH_IDS);
+    var st = getStrike(tk, rnd(0.04, 0.15));
+    var hp = {
+      x: st.hitPoint.x + rnd(-0.02, 0.02)*L.wallW,
+      y: clamp(st.hitPoint.y + rnd(-0.06, 0.06)*L.wallH, L.wallY + L.wallH*0.08, L.groundY - L.wallH*0.06)
+    };
+    S.combo.push({techId: tk, start: t, dur: hitDur, impact: t + hitDur*0.60, strikeX: st.strikeX, hitPoint: hp});
+    t += hitDur;
+  }
+  S.T_FIN_START = t;
+  S.T_FIN = S.T_FIN_START + 520;
+  S.T_SHATTER = S.T_FIN + 95;
+  S.T_REVEAL = S.T_SHATTER + 180;
+  var fst = getStrike(finId, 0.10);
+  S.finisher = {techId: finId, strikeX: fst.strikeX, hitPoint: fst.hitPoint};
+  S.tech = {id:'combo', emoji: emoji, name: N + '연타 콤보 (' + label + ')'};
+  S.strikeX = S.combo[0].strikeX;
+  S.hitPoint = S.combo[0].hitPoint;
+  S.crackLines = []; S.craters = []; S.hitFlashes = [];
   S.phase = 'attack'; S.attackT = 0; S.phaseT = 0;
   S.flags = {}; S.dashDustAcc = 0; S.shout = null;
+  S.hitCount = 0; S.nextHit = 0;
+  S.hitCounter = null; S.wallJolt = 0; S.wallJoltT = 999; S.damage = 0;
   S.debris = []; S.confetti = []; S.dust = []; S.sparks = []; S.rings = []; S.flyBricks = [];
   S.wallIntact = true; S.wallCracked = false;
   updateUI();
@@ -1086,8 +1307,9 @@ function startRebuild(){
   if (S.phase !== 'result' || S.complete) return;
   S.phase = 'rebuild'; S.phaseT = 0;
   S.flyBricks = []; S.debris = []; S.dust = []; S.confetti = []; S.sparks = []; S.rings = [];
-  S.crackLines = []; S.wallIntact = true; S.wallCracked = false;
-  S.tech = null; S.shout = null;
+  S.crackLines = []; S.craters = []; S.hitFlashes = []; S.hitCounter = null;
+  S.wallIntact = true; S.wallCracked = false; S.wallJolt = 0; S.wallJoltT = 999; S.damage = 0;
+  S.tech = null; S.shout = null; S.combo = []; S.finisher = null; S.hitCount = 0; S.nextHit = 0;
   updateUI();
   playWallRise();
 }
@@ -1098,7 +1320,9 @@ function resetAll(){
   S.complete = false; S.doneShown = false;
   S.phase = 'rebuild'; S.phaseT = 0; S.tech = null; S.attackT = 0; S.flags = {};
   S.flyBricks = []; S.debris = []; S.dust = []; S.confetti = []; S.sparks = []; S.rings = [];
-  S.crackLines = []; S.wallIntact = true; S.wallCracked = false; S.shake = 0; S.shout = null;
+  S.crackLines = []; S.craters = []; S.hitFlashes = []; S.hitCounter = null;
+  S.wallIntact = true; S.wallCracked = false; S.wallJolt = 0; S.wallJoltT = 999; S.damage = 0;
+  S.shake = 0; S.shout = null; S.combo = []; S.finisher = null; S.hitCount = 0; S.nextHit = 0;
   $('doneOverlay').classList.add('hidden');
   updateUI();
   playWallRise();
@@ -1132,9 +1356,10 @@ function render(){
   // 벽
   if (S.phase === 'rebuild'){
     var p = easeOutCubic(clamp(S.phaseT/REBUILD_DUR, 0, 1));
-    drawWall((1-p)*(L.wallH + 30), false);
+    drawWall((1-p)*(L.wallH + 30), false, 0);
   } else if (S.wallIntact){
-    drawWall(0, S.wallCracked && (S.phase === 'attack') && S.attackT >= IMPACT);
+    var jk = (S.phase === 'attack' || S.phase === 'result') ? S.wallJolt * Math.exp(-S.wallJoltT/80) : 0;
+    drawWall(0, S.wallCracked, jk);
   }
 
   // 날아가는 벽돌
@@ -1196,12 +1421,15 @@ function render(){
   var info = drawCharacter(cs.pose, cs.x, S.time);
 
   // 기합 말풍선
-  if (S.phase === 'attack' && S.shout && S.attackT < 400){
-    drawShoutBubble(S.shout.text, info.headX, info.headY, S.shout.t);
+  if (S.phase === 'attack' && S.shout && S.shout.t < (S.shout.big ? 900 : 460)){
+    drawShoutBubble(S.shout.text, info.headX, info.headY, S.shout.t, S.shout.big);
   }
 
-  // 임팩트 별
-  drawImpactFx();
+  // 타격 별
+  drawHitFlashes();
+
+  // 콤보 카운터 / 마지막 한 방 안내
+  drawHitHud();
 
   // 색종이
   for (var m=0;m<S.confetti.length;m++){
@@ -1217,7 +1445,7 @@ function render(){
 
 function charClock(){
   if (S.phase === 'attack') return S.attackT;
-  if (S.phase === 'result') return REVEAL + S.phaseT;
+  if (S.phase === 'result') return S.T_REVEAL + S.phaseT;
   return -1;
 }
 
@@ -1270,7 +1498,7 @@ function updateUI(){
   var btn = $('drawBtn');
   var key = '<span class="key">스페이스</span>';
   if (S.complete && S.phase === 'result'){ btn.disabled = true; btn.innerHTML = '🎉 모두 뽑았어요!'; }
-  else if (S.phase === 'attack'){ btn.disabled = true; btn.innerHTML = '💥 격파 중…'; }
+  else if (S.phase === 'attack'){ btn.disabled = true; btn.innerHTML = S.hitCount > 0 ? ('💥 ' + S.hitCount + '연타! 계속…') : '💥 연타 시작!'; }
   else if (S.phase === 'rebuild'){ btn.disabled = true; btn.innerHTML = '🧱 벽 세우는 중…'; }
   else if (S.phase === 'result'){ btn.disabled = false; btn.innerHTML = '🧱 다음 벽 세우기 ' + key; }
   else { btn.disabled = false; btn.innerHTML = '👊 격파 추첨! ' + key; }
