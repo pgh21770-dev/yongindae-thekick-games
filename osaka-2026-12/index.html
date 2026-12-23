@@ -167,6 +167,8 @@ background:rgba(28,26,24,.86);color:#fff;font-size:11.5px;font-weight:700;paddin
 display:flex;align-items:center;gap:6px;pointer-events:none;opacity:1;transition:opacity .5s}
 .hint.hide{opacity:0}
 /* v2 additions */
+body{word-break:keep-all;overflow-wrap:anywhere}
+.top .tt p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dayhead .wxline{display:inline-flex;align-items:center;gap:5px;margin-top:9px;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;letter-spacing:-.2px;line-height:1.3}
 .cpyrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .cpy{appearance:none;border:1px solid #e2d8c8;background:#fff;color:#6d655c;font:inherit;font-size:10px;font-weight:800;letter-spacing:-.1px;padding:4px 8px;border-radius:7px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -240,8 +242,8 @@ display:flex;align-items:center;gap:6px;pointer-events:none;opacity:1;transition
  <header class="top">
   <div class="bar">
    <div class="logo">大阪</div>
-   <div class="tt"><h1>오사카 2박 3일</h1><p>2026.12.25 금 – 12.27 일 · 2인 · 인천 T1→T2 · KIX 왕복</p></div>
-   <div class="badge">확정 일정 v2</div>
+   <div class="tt"><h1>오사카 2박 3일</h1><p>2026.12.25 금 – 12.27 일 · 2인 · 인천 T1→T2</p></div>
+   <div class="badge">확정 v2</div>
   </div>
   <nav class="tabs"><button data-i="0" class="on">1일차<span class="dt">12/25</span></button><button data-i="1">2일차<span class="dt">12/26</span></button><button data-i="2">3일차<span class="dt">12/27</span></button><button data-i="3">요약·체크<span class="dt">꿀팁</span></button></nav>
  </header>
